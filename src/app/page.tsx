@@ -68,50 +68,77 @@ export default function HomePage() {
           {/* HERO 100svh STICKY — Fica ancorada enquanto a folha branca sobe por cima */}
           <section
             id="topo"
-            className="sticky top-0 z-[2] flex min-h-[100svh] flex-col justify-end overflow-hidden px-5 pb-6 pt-20 sm:px-6 sm:pb-8 sm:pt-24 md:px-12 md:pb-10"
+            className="sticky top-0 z-[3] flex min-h-[100svh] flex-col justify-end overflow-hidden px-5 pb-6 pt-24 sm:px-6 sm:pb-8 sm:pt-28 md:px-12 md:pb-10"
           >
             <div data-gsap="hero-inner" className="flex flex-1 flex-col justify-between">
-              <div className="my-auto max-w-md pt-4 sm:pt-8">
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E4DCCF] bg-[#FCFAF5]/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1E4E27] md:hidden">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#2B6334]" />
-                  <span>Beta Android · Piripiri, PI</span>
+              <div className="my-auto grid grid-cols-1 items-end gap-8 pt-2 md:grid-cols-12">
+                <div className="max-w-md md:col-span-6">
+                  <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E4DCCF] bg-[#FCFAF5]/95 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1E4E27]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#2B6334]" />
+                    <span>Beta Android · Piripiri, PI</span>
+                  </div>
+
+                  <Reveal delayMs={120} yOffset={18}>
+                    <h2 className="mb-3 text-2xl font-bold leading-tight tracking-tight text-[#2D241E] sm:text-3xl md:text-[34px]">
+                      Uma boa história merece continuar.
+                    </h2>
+                  </Reveal>
+
+                  <Reveal delayMs={200} yOffset={20}>
+                    <p className="text-sm font-medium leading-relaxed text-[#4D4740] sm:text-base">
+                      O app comunitário de troca, venda e doação de livros de Piripiri,
+                      com acesso direto ao beta fechado Android.
+                    </p>
+                  </Reveal>
+
+                  <Reveal delayMs={280} yOffset={16}>
+                    <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                      <Magnetic strength={0.18} className="w-full sm:w-auto">
+                        <a
+                          href="#fluxo"
+                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-[#58331F]/30 bg-[#FCFAF5]/95 px-5 py-3 text-xs font-semibold text-[#58331F] transition-colors hover:border-[#58331F] hover:bg-[#FFFFFF] sm:w-auto"
+                        >
+                          <span>Começar pelos 3 passos</span>
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </a>
+                      </Magnetic>
+                      <a
+                        href={BETA_LINKS.webAppUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-2 py-2 text-xs font-medium text-[#1E4E27] transition-colors hover:underline sm:justify-start"
+                      >
+                        <span>ipebook.app</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  </Reveal>
                 </div>
 
-                <Reveal delayMs={120} yOffset={18}>
-                  <h2 className="mb-3 text-2xl font-bold leading-tight tracking-tight text-[#2D241E] sm:text-3xl">
-                    Uma boa história merece continuar.
-                  </h2>
-                </Reveal>
-
-                <Reveal delayMs={200} yOffset={20}>
-                  <p className="text-sm font-medium leading-relaxed text-[#4D4740] sm:text-base">
-                    O app comunitário de troca, venda e doação de livros de Piripiri,
-                    com acesso direto ao beta fechado Android.
-                  </p>
-                </Reveal>
-
-                <Reveal delayMs={280} yOffset={16}>
-                  <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                    <Magnetic strength={0.18} className="w-full sm:w-auto">
-                      <a
-                        href="#fluxo"
-                        className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-[#58331F]/30 bg-[#FCFAF5]/95 px-5 py-3 text-xs font-semibold text-[#58331F] transition-colors hover:border-[#58331F] hover:bg-[#FFFFFF] sm:w-auto"
-                      >
-                        <span>Começar pelos 3 passos</span>
-                        <ArrowDown className="h-3.5 w-3.5" />
-                      </a>
-                    </Magnetic>
-                    <a
-                      href={BETA_LINKS.webAppUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-2 py-2 text-xs font-medium text-[#1E4E27] transition-colors hover:underline sm:justify-start"
-                    >
-                      <span>ipebook.app</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
-                </Reveal>
+                {/* Resumo editorial rápido à direita no desktop para equilibrar a Hero */}
+                <div className="hidden md:col-span-5 md:col-start-8 md:block">
+                  <Reveal delayMs={240} yOffset={20}>
+                    <div className="rounded-3xl border border-[#E4DCCF] bg-[#FCFAF5]/85 p-6 backdrop-blur-sm">
+                      <p className="font-mono-tech mb-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#786F67]">
+                        Acesso rápido · 3 etapas
+                      </p>
+                      <ol className="space-y-3 text-sm">
+                        <li className="flex items-center justify-between border-b border-[#E4DCCF] pb-2.5">
+                          <span className="font-medium text-[#1C241E]">Entrar no grupo</span>
+                          <span className="font-mono-tech text-xs font-semibold text-[#D97706]">01</span>
+                        </li>
+                        <li className="flex items-center justify-between border-b border-[#E4DCCF] pb-2.5">
+                          <span className="font-medium text-[#1C241E]">Aceitar convite Play</span>
+                          <span className="font-mono-tech text-xs font-semibold text-[#1E4E27]">02</span>
+                        </li>
+                        <li className="flex items-center justify-between">
+                          <span className="font-medium text-[#1C241E]">Baixar no Android</span>
+                          <span className="font-mono-tech text-xs font-semibold text-[#58331F]">03</span>
+                        </li>
+                      </ol>
+                    </div>
+                  </Reveal>
+                </div>
               </div>
 
               <div className="overflow-hidden pt-4 sm:pt-6">

@@ -243,7 +243,7 @@ export function AtmosphericCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[5] h-full w-full"
+      className="pointer-events-none fixed inset-0 z-[1] h-full w-full"
     />
   );
 }
