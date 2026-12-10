@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { AtmosphericCanvas } from "@/components/AtmosphericCanvas";
 import { DirectFlowSection } from "@/components/DirectFlowSection";
+import { FaqAccordionSection } from "@/components/FaqAccordionSection";
 import { MobileBetaBar } from "@/components/MobileBetaBar";
 import {
   Magnetic,
@@ -43,7 +43,6 @@ export default function HomePage() {
         <StudioPreloader />
         <ScrollProgressBar />
         <ThreeHeroScene />
-        <AtmosphericCanvas />
         <StudioCursor />
 
         {/* Barra superior adaptativa (transparente na Hero, sólida ao rolar) */}
@@ -261,6 +260,9 @@ export default function HomePage() {
               </div>
             </div>
           </section>
+
+          {/* 04 — DÚVIDAS RÁPIDAS */}
+          <FaqAccordionSection />
         </main>
         </div>
 
