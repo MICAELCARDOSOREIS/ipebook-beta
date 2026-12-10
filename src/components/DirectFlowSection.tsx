@@ -69,7 +69,7 @@ export function DirectFlowSection() {
     <section
       id="fluxo"
       aria-labelledby="fluxo-titulo"
-      className="relative z-10 bg-[#FCFAF5] py-20 md:py-28"
+      className="relative z-10 bg-[#FCFAF5] py-14 md:py-28"
     >
       <div className="mx-auto max-w-7xl px-6 md:px-10">
         <div className="mb-14 flex flex-col justify-between gap-8 md:flex-row md:items-end">
@@ -127,7 +127,7 @@ export function DirectFlowSection() {
                       type="button"
                       onClick={() => toggleStep(step.id)}
                       aria-pressed={isDone}
-                      className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-[#E4DCCF] bg-[#FCFAF5] px-3 py-1.5 text-[11px] uppercase tracking-wider text-[#574F48] transition-colors hover:border-[#1E4E27] hover:text-[#18301D]"
+                      className="font-mono-tech inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#E4DCCF] bg-[#FCFAF5] px-3.5 py-1.5 text-[11px] uppercase tracking-wider text-[#574F48] transition-colors hover:border-[#1E4E27] hover:text-[#18301D]"
                     >
                       {isDone ? (
                         <>

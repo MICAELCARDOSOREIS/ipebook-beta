@@ -82,15 +82,16 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       });
 
       // 3. Scroll-Linked Reveal / Scrubbing nos cartões do fluxo
+      const isDesktop = window.innerWidth >= 768;
       gsap.utils.toArray<HTMLElement>("[data-gsap='scrub-card']").forEach((el, idx) => {
-        const fromX = idx % 2 === 0 ? -18 : 18;
+        const fromX = isDesktop ? (idx % 2 === 0 ? -18 : 18) : 0;
         gsap.fromTo(
           el,
           {
             opacity: 0.3,
             scale: 0.94,
             x: fromX,
-            y: 36,
+            y: 32,
           },
           {
             opacity: 1,
@@ -101,28 +102,30 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
             scrollTrigger: {
               trigger: el,
               start: "top 95%",
-              end: "top 52%",
+              end: "top 58%",
               scrub: 0.6,
             },
           },
         );
       });
 
-      // 4. Faixa horizontal de miniaturas desliza suavemente com o scroll
-      gsap.fromTo(
-        "[data-gsap='horizontal-strip']",
-        { x: 40 },
-        {
-          x: -40,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "[data-gsap='horizontal-strip']",
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 0.8,
+      // 4. Faixa horizontal de miniaturas desliza suavemente com o scroll (apenas desktop)
+      if (isDesktop) {
+        gsap.fromTo(
+          "[data-gsap='horizontal-strip']",
+          { x: 40 },
+          {
+            x: -40,
+            ease: "none",
+            scrollTrigger: {
+              trigger: "[data-gsap='horizontal-strip']",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.8,
+            },
           },
-        },
-      );
+        );
+      }
 
       return () => {
         document.removeEventListener("click", onAnchorClick);

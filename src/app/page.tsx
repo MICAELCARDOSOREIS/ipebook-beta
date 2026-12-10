@@ -65,13 +65,18 @@ export default function HomePage() {
 
         {/* Wrapper Hero + Main garante que a Hero sticky saia antes do Footer */}
         <div className="relative">
-          {/* HERO 100vh STICKY — Fica ancorada enquanto a folha branca sobe por cima */}
+          {/* HERO 100svh STICKY — Fica ancorada enquanto a folha branca sobe por cima */}
           <section
             id="topo"
-            className="sticky top-0 z-[2] flex h-screen flex-col justify-end overflow-hidden px-6 pb-8 pt-24 md:px-12 md:pb-10"
+            className="sticky top-0 z-[2] flex min-h-[100svh] flex-col justify-end overflow-hidden px-5 pb-6 pt-20 sm:px-6 sm:pb-8 sm:pt-24 md:px-12 md:pb-10"
           >
             <div data-gsap="hero-inner" className="flex flex-1 flex-col justify-between">
-              <div className="my-auto max-w-md pt-8">
+              <div className="my-auto max-w-md pt-4 sm:pt-8">
+                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E4DCCF] bg-[#FCFAF5]/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1E4E27] md:hidden">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#2B6334]" />
+                  <span>Beta Android · Piripiri, PI</span>
+                </div>
+
                 <Reveal delayMs={120} yOffset={18}>
                   <h2 className="mb-3 text-2xl font-bold leading-tight tracking-tight text-[#2D241E] sm:text-3xl">
                     Uma boa história merece continuar.
@@ -86,11 +91,11 @@ export default function HomePage() {
                 </Reveal>
 
                 <Reveal delayMs={280} yOffset={16}>
-                  <div className="mt-6 flex flex-wrap items-center gap-3">
-                    <Magnetic strength={0.18}>
+                  <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                    <Magnetic strength={0.18} className="w-full sm:w-auto">
                       <a
                         href="#fluxo"
-                        className="inline-flex items-center gap-2 rounded-full border border-[#58331F]/30 bg-[#FCFAF5]/90 px-5 py-2.5 text-xs font-semibold text-[#58331F] transition-colors hover:border-[#58331F] hover:bg-[#FFFFFF]"
+                        className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-[#58331F]/30 bg-[#FCFAF5]/95 px-5 py-3 text-xs font-semibold text-[#58331F] transition-colors hover:border-[#58331F] hover:bg-[#FFFFFF] sm:w-auto"
                       >
                         <span>Começar pelos 3 passos</span>
                         <ArrowDown className="h-3.5 w-3.5" />
@@ -100,7 +105,7 @@ export default function HomePage() {
                       href={BETA_LINKS.webAppUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-2 py-2 text-xs font-medium text-[#1E4E27] transition-colors hover:underline"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-2 py-2 text-xs font-medium text-[#1E4E27] transition-colors hover:underline sm:justify-start"
                     >
                       <span>ipebook.app</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -109,8 +114,8 @@ export default function HomePage() {
                 </Reveal>
               </div>
 
-              <div className="overflow-hidden pt-6">
-                <h1 className="animate-hero-line select-none text-[clamp(4.4rem,18vw,13.5rem)] font-bold leading-[0.84] tracking-[-0.045em] text-[#58331F]">
+              <div className="overflow-hidden pt-4 sm:pt-6">
+                <h1 className="animate-hero-line select-none text-[clamp(3.6rem,17.5vw,13.5rem)] font-bold leading-[0.86] tracking-[-0.045em] text-[#58331F]">
                   IpêBook
                 </h1>
               </div>
@@ -205,7 +210,7 @@ export default function HomePage() {
         </div>
 
         {/* RODAPÉ CINEMATOGRÁFICO SOBRE A SEDA LÍQUIDA (00:12–00:13 do vídeo) */}
-        <footer className="relative z-[2] flex min-h-[76vh] flex-col justify-between px-6 pb-8 pt-28 md:px-12 md:pb-10">
+        <footer className="relative z-[2] flex min-h-[60svh] flex-col justify-between px-5 pb-8 pt-16 sm:px-6 md:min-h-[76vh] md:px-12 md:pb-10 md:pt-28">
           <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
             <div className="md:col-span-5">
               <h2 className="font-editorial text-4xl font-bold leading-[1.05] tracking-tight text-[#58331F] sm:text-5xl">

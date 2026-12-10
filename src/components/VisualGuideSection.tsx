@@ -140,7 +140,7 @@ export function VisualGuideSection() {
               <button
                 type="button"
                 onClick={() => openModal(selectedIdx)}
-                className="inline-flex items-center gap-2 rounded-full bg-[#1E4E27] px-5 py-2.5 text-xs font-semibold text-[#FCFAF5] transition-colors hover:bg-[#2B6334]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#1E4E27] px-5 py-2.5 text-xs font-semibold text-[#FCFAF5] transition-colors hover:bg-[#2B6334]"
               >
                 <Maximize2 className="h-3.5 w-3.5" />
                 <span>Ampliar tela {current.number}</span>
@@ -151,7 +151,7 @@ export function VisualGuideSection() {
                   href={current.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 border-b border-[#58331F] pb-0.5 text-xs font-semibold text-[#58331F] transition-colors hover:text-[#1E4E27]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 border-b border-[#58331F] pb-0.5 text-xs font-semibold text-[#58331F] transition-colors hover:text-[#1E4E27]"
                 >
                   <span>{current.actionLabel}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -161,10 +161,10 @@ export function VisualGuideSection() {
           </div>
         </div>
 
-        {/* Faixa horizontal de miniaturas com scrub no scroll */}
+        {/* Carrossel swipeável no mobile + faixa horizontal no desktop */}
         <div
           data-gsap="horizontal-strip"
-          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:pb-0 lg:grid-cols-4"
         >
           {VISUAL_GUIDE_STEPS.map((step, idx) => {
             const isSelected = idx === selectedIdx;
@@ -178,7 +178,7 @@ export function VisualGuideSection() {
                 onClick={() => setSelectedIdx(idx)}
                 onDoubleClick={() => openModal(idx)}
                 aria-pressed={isSelected}
-                className={`group flex flex-col overflow-hidden rounded-2xl border text-left transition-all duration-[650ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                className={`group flex w-[76vw] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border text-left transition-all duration-[650ms] ease-[cubic-bezier(0.23,1,0.32,1)] sm:w-[46vw] md:w-auto ${
                   isSelected
                     ? "border-[#1E4E27] bg-[#F2EDE5] shadow-md ring-1 ring-[#1E4E27]"
                     : "border-[#E4DCCF] bg-[#FCFAF5] hover:border-[#58331F]"
@@ -233,7 +233,7 @@ export function VisualGuideSection() {
                 type="button"
                 onClick={() => setModalIndex(null)}
                 aria-label="Fechar ampliação"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D3C8B6] bg-[#FFFFFF] text-[#1C241E] transition-colors hover:border-[#1E4E27] hover:text-[#1E4E27]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#D3C8B6] bg-[#FFFFFF] text-[#1C241E] transition-colors hover:border-[#1E4E27] hover:text-[#1E4E27]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -243,7 +243,7 @@ export function VisualGuideSection() {
               <img
                 src={modalStep.image}
                 alt={modalStep.alt}
-                className="max-h-[65vh] w-auto rounded-xl object-contain"
+                className="max-h-[52vh] w-auto rounded-xl object-contain sm:max-h-[65vh]"
               />
             </div>
 
@@ -262,7 +262,7 @@ export function VisualGuideSection() {
                     );
                   }}
                   aria-label="Tela anterior"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D3C8B6] bg-[#FFFFFF] text-[#1C241E] hover:border-[#1E4E27]"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#D3C8B6] bg-[#FFFFFF] text-[#1C241E] hover:border-[#1E4E27]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </button>
@@ -275,7 +275,7 @@ export function VisualGuideSection() {
                     );
                   }}
                   aria-label="Próxima tela"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D3C8B6] bg-[#FFFFFF] text-[#1C241E] hover:border-[#1E4E27]"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#D3C8B6] bg-[#FFFFFF] text-[#1C241E] hover:border-[#1E4E27]"
                 >
                   <ArrowRight className="h-4 w-4" />
                 </button>
