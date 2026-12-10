@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, CheckCircle2, Circle } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Circle, RotateCcw, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Magnetic } from "@/components/MotionPrimitives";
 import { DIRECT_STEPS, type DirectStep } from "@/lib/betaLinks";
@@ -34,6 +34,7 @@ const ACCENT_MAP: Record<
 
 export function DirectFlowSection() {
   const [completed, setCompleted] = useState<Record<string, boolean>>({});
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     try {
@@ -63,6 +64,36 @@ export function DirectFlowSection() {
     persist({ ...completed, [id]: !completed[id] });
   };
 
+  const resetProgress = () => {
+    persist({});
+  };
+
+  const handleShare = async () => {
+    const shareUrl = window.location.href.split("#")[0];
+    const shareData = {
+      title: "IpêBook Beta Android — Piripiri, PI",
+      text: "Entre no teste fechado do IpêBook na Play Store em 3 passos diretos:",
+      url: shareUrl,
+    };
+
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch {
+        // Usuário cancelou ou fallback para clipboard
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Ignora caso clipboard esteja indisponível
+    }
+  };
+
   const doneCount = DIRECT_STEPS.filter((s) => completed[s.id]).length;
 
   return (
@@ -72,7 +103,7 @@ export function DirectFlowSection() {
       className="relative z-10 bg-[#FCFAF5] py-14 md:py-28"
     >
       <div className="mx-auto max-w-7xl px-6 md:px-10">
-        <div className="mb-14 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <div className="mb-12 flex flex-col justify-between gap-8 md:mb-14 md:flex-row md:items-end">
           <div className="max-w-2xl" data-gsap="reveal-title">
             <p className="font-mono-tech mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-[#2B6334]">
               01 // Fluxo Direto de Acesso
@@ -85,17 +116,42 @@ export function DirectFlowSection() {
             </h2>
           </div>
 
-          <div className="flex flex-col items-start gap-2 border-l border-[#D3C8B6] pl-5 md:items-end md:border-l-0 md:border-r md:pl-0 md:pr-5">
-            <span className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#574F48]">
-              Seu progresso
-            </span>
-            <div className="flex items-baseline gap-2">
-              <span className="font-editorial text-3xl font-bold text-[#1E4E27]">
-                {doneCount}
+          <div className="flex flex-wrap items-end justify-between gap-4 border-l border-[#D3C8B6] pl-5 md:flex-col md:items-end md:border-l-0 md:border-r md:pl-0 md:pr-5">
+            <div>
+              <span className="font-mono-tech block text-xs uppercase tracking-[0.18em] text-[#574F48]">
+                Seu progresso
               </span>
-              <span className="font-mono-tech text-sm text-[#786F67]">
-                / {DIRECT_STEPS.length} concluídos
-              </span>
+              <div className="flex items-baseline gap-2">
+                <span className="font-editorial text-3xl font-bold text-[#1E4E27]">
+                  {doneCount}
+                </span>
+                <span className="font-mono-tech text-sm text-[#786F67]">
+                  / {DIRECT_STEPS.length} concluídos
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {doneCount > 0 ? (
+                <button
+                  type="button"
+                  onClick={resetProgress}
+                  aria-label="Reiniciar progresso dos passos"
+                  className="font-mono-tech inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E4DCCF] bg-[#FFFFFF] px-3 py-1 text-[11px] text-[#574F48] transition-colors hover:border-[#58331F] hover:text-[#58331F]"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Reiniciar
+                </button>
+              ) : null}
+
+              <button
+                type="button"
+                onClick={handleShare}
+                className="font-mono-tech inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E4DCCF] bg-[#FFFFFF] px-3.5 py-1 text-[11px] font-medium text-[#1E4E27] transition-colors hover:border-[#1E4E27]"
+              >
+                <Share2 className="h-3 w-3" />
+                {copied ? "Link copiado!" : "Convidar amigo"}
+              </button>
             </div>
           </div>
         </div>
@@ -160,7 +216,7 @@ export function DirectFlowSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => markVisited(step.id)}
-                    className={`flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-semibold transition-all duration-200 ${theme.cta}`}
+                    className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-semibold transition-all duration-200 ${theme.cta}`}
                   >
                     <span>{step.actionLabel}</span>
                     <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

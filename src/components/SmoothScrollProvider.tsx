@@ -127,6 +127,10 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
         );
       }
 
+      void document.fonts?.ready.then(() => {
+        ScrollTrigger.refresh();
+      });
+
       return () => {
         document.removeEventListener("click", onAnchorClick);
         gsap.ticker.remove(tick);

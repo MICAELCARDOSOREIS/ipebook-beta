@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { AtmosphericCanvas } from "@/components/AtmosphericCanvas";
 import { DirectFlowSection } from "@/components/DirectFlowSection";
+import { MobileBetaBar } from "@/components/MobileBetaBar";
 import {
   Magnetic,
   Reveal,
@@ -115,25 +116,52 @@ export default function HomePage() {
                   </Reveal>
                 </div>
 
-                {/* Resumo editorial rápido à direita no desktop para equilibrar a Hero */}
+                {/* Resumo editorial rápido e clicável à direita no desktop */}
                 <div className="hidden md:col-span-5 md:col-start-8 md:block">
                   <Reveal delayMs={240} yOffset={20}>
-                    <div className="rounded-3xl border border-[#E4DCCF] bg-[#FCFAF5]/85 p-6 backdrop-blur-sm">
+                    <div className="rounded-3xl border border-[#E4DCCF] bg-[#FCFAF5]/88 p-6 backdrop-blur-sm">
                       <p className="font-mono-tech mb-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#786F67]">
                         Acesso rápido · 3 etapas
                       </p>
-                      <ol className="space-y-3 text-sm">
-                        <li className="flex items-center justify-between border-b border-[#E4DCCF] pb-2.5">
-                          <span className="font-medium text-[#1C241E]">Entrar no grupo</span>
-                          <span className="font-mono-tech text-xs font-semibold text-[#D97706]">01</span>
+                      <ol className="space-y-1 text-sm">
+                        <li>
+                          <a
+                            href={BETA_LINKS.groupUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group flex items-center justify-between rounded-xl border-b border-[#E4DCCF] px-2 py-2.5 transition-colors hover:bg-[#F2EDE5]"
+                          >
+                            <span className="font-medium text-[#1C241E] group-hover:text-[#58331F]">
+                              01 · Entrar no grupo de testadores
+                            </span>
+                            <ArrowUpRight className="h-3.5 w-3.5 text-[#D97706] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          </a>
                         </li>
-                        <li className="flex items-center justify-between border-b border-[#E4DCCF] pb-2.5">
-                          <span className="font-medium text-[#1C241E]">Aceitar convite Play</span>
-                          <span className="font-mono-tech text-xs font-semibold text-[#1E4E27]">02</span>
+                        <li>
+                          <a
+                            href={BETA_LINKS.testingOptInUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group flex items-center justify-between rounded-xl border-b border-[#E4DCCF] px-2 py-2.5 transition-colors hover:bg-[#F2EDE5]"
+                          >
+                            <span className="font-medium text-[#1C241E] group-hover:text-[#1E4E27]">
+                              02 · Aceitar convite no Google Play
+                            </span>
+                            <ArrowUpRight className="h-3.5 w-3.5 text-[#1E4E27] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          </a>
                         </li>
-                        <li className="flex items-center justify-between">
-                          <span className="font-medium text-[#1C241E]">Baixar no Android</span>
-                          <span className="font-mono-tech text-xs font-semibold text-[#58331F]">03</span>
+                        <li>
+                          <a
+                            href={BETA_LINKS.playStoreUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group flex items-center justify-between rounded-xl px-2 py-2.5 transition-colors hover:bg-[#F2EDE5]"
+                          >
+                            <span className="font-medium text-[#1C241E] group-hover:text-[#58331F]">
+                              03 · Baixar na Play Store
+                            </span>
+                            <ArrowUpRight className="h-3.5 w-3.5 text-[#58331F] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          </a>
                         </li>
                       </ol>
                     </div>
@@ -328,6 +356,8 @@ export default function HomePage() {
             </p>
           </div>
         </footer>
+
+        <MobileBetaBar />
       </div>
     </SmoothScrollProvider>
   );
