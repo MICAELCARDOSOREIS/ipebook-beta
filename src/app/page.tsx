@@ -1,0 +1,302 @@
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { AtmosphericCanvas } from "@/components/AtmosphericCanvas";
+import { DirectFlowSection } from "@/components/DirectFlowSection";
+import {
+  Magnetic,
+  Reveal,
+  ScrollProgressBar,
+} from "@/components/MotionPrimitives";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+import { StudioCursor } from "@/components/StudioCursor";
+import { StudioPreloader } from "@/components/StudioPreloader";
+import { ThreeHeroScene } from "@/components/ThreeHeroScene";
+import { VisualGuideSection } from "@/components/VisualGuideSection";
+import { BETA_LINKS } from "@/lib/betaLinks";
+
+const EDITORIAL_PILLARS = [
+  {
+    title: "Troca, venda e doação.",
+    description:
+      "Cadastre livros pelo código ISBN em segundos, defina seu preço ou proponha trocas diretas sem intermediários e sem taxas.",
+    includes: ["Cadastro por ISBN", "Venda direta", "Troca entre leitores", "Doação comunitária"],
+  },
+  {
+    title: "Encontros em Piripiri.",
+    description:
+      "Combine a entrega em praças, escolas ou cafés da cidade com confirmação presencial por QR Code para segurança dos dois lados.",
+    includes: ["Locais públicos", "Confirmação por QR Code", "Chat integrado", "Sem frete"],
+  },
+  {
+    title: "Leitores fundadores.",
+    description:
+      "Inaugure a estante de Piripiri e Batalha no teste fechado Android e ajude a lapidar o app antes do lançamento aberto.",
+    includes: ["Beta Google Play", "Acesso imediato", "Grupo de testadores", "Suporte direto"],
+  },
+] as const;
+
+export default function HomePage() {
+  return (
+    <SmoothScrollProvider>
+      <div className="relative min-h-screen bg-[#FCFAF5] text-[#1C241E]">
+        <StudioPreloader />
+        <ScrollProgressBar />
+        <ThreeHeroScene />
+        <AtmosphericCanvas />
+        <StudioCursor />
+
+        {/* Barra superior adaptativa (transparente na Hero, sólida ao rolar) */}
+        <SiteHeader />
+
+        {/* Tag vertical fixa na borda direita */}
+        <a
+          href="#fluxo"
+          aria-label="Ir para o fluxo do beta em Piripiri"
+          className="fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-6 bg-[#1E4E27] px-3 py-5 text-[#FCFAF5] shadow-lg transition-colors hover:bg-[#2B6334] md:flex"
+        >
+          <span className="text-sm font-bold tracking-tight text-[#F5B718]">I.</span>
+          <span
+            className="font-mono-tech text-[10px] uppercase tracking-[0.22em]"
+            style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+          >
+            Beta Piripiri
+          </span>
+        </a>
+
+        {/* Wrapper Hero + Main garante que a Hero sticky saia antes do Footer */}
+        <div className="relative">
+          {/* HERO 100vh STICKY — Fica ancorada enquanto a folha branca sobe por cima */}
+          <section
+            id="topo"
+            className="sticky top-0 z-[2] flex h-screen flex-col justify-end overflow-hidden px-6 pb-8 pt-24 md:px-12 md:pb-10"
+          >
+            <div data-gsap="hero-inner" className="flex flex-1 flex-col justify-between">
+              <div className="my-auto max-w-md pt-8">
+                <Reveal delayMs={120} yOffset={18}>
+                  <h2 className="mb-3 text-2xl font-bold leading-tight tracking-tight text-[#2D241E] sm:text-3xl">
+                    Uma boa história merece continuar.
+                  </h2>
+                </Reveal>
+
+                <Reveal delayMs={200} yOffset={20}>
+                  <p className="text-sm font-medium leading-relaxed text-[#4D4740] sm:text-base">
+                    O app comunitário de troca, venda e doação de livros de Piripiri,
+                    com acesso direto ao beta fechado Android.
+                  </p>
+                </Reveal>
+
+                <Reveal delayMs={280} yOffset={16}>
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <Magnetic strength={0.18}>
+                      <a
+                        href="#fluxo"
+                        className="inline-flex items-center gap-2 rounded-full border border-[#58331F]/30 bg-[#FCFAF5]/90 px-5 py-2.5 text-xs font-semibold text-[#58331F] transition-colors hover:border-[#58331F] hover:bg-[#FFFFFF]"
+                      >
+                        <span>Começar pelos 3 passos</span>
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </a>
+                    </Magnetic>
+                    <a
+                      href={BETA_LINKS.webAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-2 py-2 text-xs font-medium text-[#1E4E27] transition-colors hover:underline"
+                    >
+                      <span>ipebook.app</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                </Reveal>
+              </div>
+
+              <div className="overflow-hidden pt-6">
+                <h1 className="animate-hero-line select-none text-[clamp(4.4rem,18vw,13.5rem)] font-bold leading-[0.84] tracking-[-0.045em] text-[#58331F]">
+                  IpêBook
+                </h1>
+              </div>
+            </div>
+          </section>
+
+          {/* BLOCO EDITORIAL SÓLIDO (z-10) — Sobe sobre a Hero e revela o Footer ao final */}
+          <main className="relative z-10 bg-[#FCFAF5] shadow-[0_-20px_50px_rgba(28,36,30,0.08)]">
+          {/* MANIFESTO */}
+          <section
+            id="manifesto"
+            data-gsap="manifesto-wipe"
+            aria-label="Sobre o IpêBook"
+            className="border-t border-[#E4DCCF] bg-[#FFFFFF] py-20 md:py-28"
+          >
+            <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 md:grid-cols-12 md:px-12">
+              <div className="md:col-span-3">
+                <a
+                  href="#pilares"
+                  className="inline-block border-b border-[#58331F] pb-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#58331F] transition-colors hover:text-[#1E4E27]"
+                >
+                  O App
+                </a>
+              </div>
+
+              <div className="md:col-span-9" data-gsap="reveal-title">
+                <div className="text-2xl font-medium leading-[1.32] tracking-tight text-[#1C241E] sm:text-3xl md:text-[36px]">
+                  <span className="float-none mb-6 mr-0 block w-full max-w-[240px] overflow-hidden rounded-2xl border border-[#E4DCCF] bg-[#F2EDE5] p-3 shadow-sm sm:float-left sm:mb-3 sm:mr-7 sm:w-[220px]">
+                    <img
+                      src="/images/ilustracao-classicos.webp"
+                      alt="Miniatura dos livros clássicos do IpêBook"
+                      className="h-auto w-full object-contain"
+                    />
+                  </span>
+                  Somos uma plataforma comunitária feita para leitores de Piripiri e
+                  região. Reunimos troca, venda e doação sem taxas, cadastro rápido por
+                  ISBN e encontros presenciais confirmados por QR Code — agora com
+                  acesso direto ao beta fechado Android na Google Play Store.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 01 — FLUXO DIRETO */}
+          <DirectFlowSection />
+
+          {/* 02 — VITRINE HORIZONTAL (GUIA VISUAL) */}
+          <VisualGuideSection />
+
+          {/* 03 — PILARES EM 3 COLUNAS EDITORIAIS (00:11 do vídeo) */}
+          <section
+            id="pilares"
+            aria-labelledby="pilares-titulo"
+            className="border-t border-[#E4DCCF] bg-[#FCFAF5] py-20 md:py-28"
+          >
+            <div className="mx-auto max-w-7xl px-6 md:px-12">
+              <p
+                id="pilares-titulo"
+                className="font-mono-tech mb-12 text-xs font-semibold uppercase tracking-[0.22em] text-[#2B6334]"
+              >
+                03 // Por que testar o IpêBook
+              </p>
+
+              <div className="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-10">
+                {EDITORIAL_PILLARS.map((pillar) => (
+                  <article key={pillar.title} className="flex flex-col justify-between">
+                    <div>
+                      <h3 className="font-editorial mb-4 text-3xl font-bold tracking-tight text-[#18301D] sm:text-4xl">
+                        {pillar.title}
+                      </h3>
+                      <p className="mb-10 text-sm leading-relaxed text-[#574F48] sm:text-base">
+                        {pillar.description}
+                      </p>
+                    </div>
+
+                    <div className="border-t border-[#D3C8B6] pt-5">
+                      <p className="font-mono-tech mb-3 text-[11px] uppercase tracking-[0.16em] text-[#786F67]">
+                        Inclui
+                      </p>
+                      <ul className="space-y-1.5 text-sm font-medium text-[#1C241E]">
+                        {pillar.includes.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        </main>
+        </div>
+
+        {/* RODAPÉ CINEMATOGRÁFICO SOBRE A SEDA LÍQUIDA (00:12–00:13 do vídeo) */}
+        <footer className="relative z-[2] flex min-h-[76vh] flex-col justify-between px-6 pb-8 pt-28 md:px-12 md:pb-10">
+          <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
+            <div className="md:col-span-5">
+              <h2 className="font-editorial text-4xl font-bold leading-[1.05] tracking-tight text-[#58331F] sm:text-5xl">
+                Pronto para testar o IpêBook no seu Android?
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3 md:col-span-7">
+              <div>
+                <p className="font-mono-tech mb-3 text-[11px] uppercase tracking-[0.18em] text-[#786F67]">
+                  Navegação
+                </p>
+                <ul className="space-y-1.5 font-medium text-[#2D241E]">
+                  <li><a href="#topo" className="hover:text-[#1E4E27]">Início</a></li>
+                  <li><a href="#manifesto" className="hover:text-[#1E4E27]">O App</a></li>
+                  <li><a href="#fluxo" className="hover:text-[#1E4E27]">Fluxo</a></li>
+                  <li><a href="#guia" className="hover:text-[#1E4E27]">Guia Visual</a></li>
+                </ul>
+              </div>
+
+              <div>
+                <p className="font-mono-tech mb-3 text-[11px] uppercase tracking-[0.18em] text-[#786F67]">
+                  Acesso Beta
+                </p>
+                <ul className="space-y-1.5 font-medium text-[#2D241E]">
+                  <li>
+                    <a
+                      href={BETA_LINKS.groupUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-[#1E4E27]"
+                    >
+                      Grupo Google
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={BETA_LINKS.testingOptInUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-[#1E4E27]"
+                    >
+                      Aceitar Convite
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={BETA_LINKS.playStoreUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-[#1E4E27]"
+                    >
+                      Play Store
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <p className="font-mono-tech mb-3 text-[11px] uppercase tracking-[0.18em] text-[#786F67]">
+                  Suporte
+                </p>
+                <ul className="space-y-1.5 font-medium text-[#2D241E]">
+                  <li>
+                    <a href="mailto:ipebook738@gmail.com" className="hover:text-[#1E4E27]">
+                      ipebook738@gmail.com
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={BETA_LINKS.webAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-[#1E4E27]"
+                    >
+                      ipebook.app
+                    </a>
+                  </li>
+                  <li className="text-[#574F48]">Piripiri, PI</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-14">
+            <p className="select-none text-[clamp(4.4rem,18vw,13.5rem)] font-bold leading-[0.84] tracking-[-0.045em] text-[#58331F]/90">
+              IpêBook
+            </p>
+          </div>
+        </footer>
+      </div>
+    </SmoothScrollProvider>
+  );
+}

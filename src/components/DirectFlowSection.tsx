@@ -1,0 +1,180 @@
+"use client";
+
+import { ArrowUpRight, CheckCircle2, Circle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Magnetic } from "@/components/MotionPrimitives";
+import { DIRECT_STEPS, type DirectStep } from "@/lib/betaLinks";
+
+const STORAGE_KEY = "ipebook-beta-steps-v1";
+
+const ACCENT_MAP: Record<
+  DirectStep["accent"],
+  {
+    badge: string;
+    borderHover: string;
+    cta: string;
+  }
+> = {
+  gold: {
+    badge: "bg-[#F5B718] text-[#1D1406]",
+    borderHover: "hover:border-[#D97706]",
+    cta: "bg-[#F5B718] text-[#1D1406] hover:bg-[#eab012]",
+  },
+  foliage: {
+    badge: "bg-[#1E4E27] text-[#FCFAF5]",
+    borderHover: "hover:border-[#1E4E27]",
+    cta: "bg-[#1E4E27] text-[#FCFAF5] hover:bg-[#2B6334]",
+  },
+  leather: {
+    badge: "bg-[#58331F] text-[#FCFAF5]",
+    borderHover: "hover:border-[#58331F]",
+    cta: "bg-[#58331F] text-[#FCFAF5] hover:bg-[#6e4028]",
+  },
+};
+
+export function DirectFlowSection() {
+  const [completed, setCompleted] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        setCompleted(JSON.parse(saved) as Record<string, boolean>);
+      }
+    } catch {
+      // Ignora erro de storage em navegação privada restrita
+    }
+  }, []);
+
+  const persist = (next: Record<string, boolean>) => {
+    setCompleted(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignora erro de storage
+    }
+  };
+
+  const markVisited = (id: string) => {
+    persist({ ...completed, [id]: true });
+  };
+
+  const toggleStep = (id: string) => {
+    persist({ ...completed, [id]: !completed[id] });
+  };
+
+  const doneCount = DIRECT_STEPS.filter((s) => completed[s.id]).length;
+
+  return (
+    <section
+      id="fluxo"
+      aria-labelledby="fluxo-titulo"
+      className="relative z-10 bg-[#FCFAF5] py-20 md:py-28"
+    >
+      <div className="mx-auto max-w-7xl px-6 md:px-10">
+        <div className="mb-14 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div className="max-w-2xl" data-gsap="reveal-title">
+            <p className="font-mono-tech mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-[#2B6334]">
+              01 // Fluxo Direto de Acesso
+            </p>
+            <h2
+              id="fluxo-titulo"
+              className="font-editorial text-4xl font-bold leading-[1.02] tracking-tight text-[#18301D] sm:text-5xl md:text-6xl"
+            >
+              Três passos e você já está lendo no app.
+            </h2>
+          </div>
+
+          <div className="flex flex-col items-start gap-2 border-l border-[#D3C8B6] pl-5 md:items-end md:border-l-0 md:border-r md:pl-0 md:pr-5">
+            <span className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#574F48]">
+              Seu progresso
+            </span>
+            <div className="flex items-baseline gap-2">
+              <span className="font-editorial text-3xl font-bold text-[#1E4E27]">
+                {doneCount}
+              </span>
+              <span className="font-mono-tech text-sm text-[#786F67]">
+                / {DIRECT_STEPS.length} concluídos
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3 lg:pb-14">
+          {DIRECT_STEPS.map((step, idx) => {
+            const theme = ACCENT_MAP[step.accent];
+            const isDone = Boolean(completed[step.id]);
+            const staggerOffset =
+              idx === 1 ? "lg:mt-6" : idx === 2 ? "lg:mt-12" : "";
+
+            return (
+              <article
+                key={step.id}
+                data-gsap="scrub-card"
+                className={`group relative flex flex-col justify-between rounded-3xl border border-[#E4DCCF] bg-[#FFFFFF] p-7 shadow-sm transition-colors duration-300 ${staggerOffset} ${theme.borderHover} ${
+                  isDone ? "ring-2 ring-[#F5B718]" : ""
+                }`}
+              >
+                <div>
+                  <div className="mb-8 flex items-center justify-between gap-4">
+                    <span
+                      className={`font-mono-tech inline-flex h-10 items-center rounded-full px-4 text-xs font-semibold tracking-widest ${theme.badge}`}
+                    >
+                      PASSO {step.number}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleStep(step.id)}
+                      aria-pressed={isDone}
+                      className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-[#E4DCCF] bg-[#FCFAF5] px-3 py-1.5 text-[11px] uppercase tracking-wider text-[#574F48] transition-colors hover:border-[#1E4E27] hover:text-[#18301D]"
+                    >
+                      {isDone ? (
+                        <>
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[#1E4E27]" />
+                          Feito
+                        </>
+                      ) : (
+                        <>
+                          <Circle className="h-3.5 w-3.5 text-[#786F67]" />
+                          Marcar
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <p className="font-mono-tech mb-2 text-[11px] uppercase tracking-[0.2em] text-[#786F67]">
+                    {step.eyebrow}
+                  </p>
+                  <h3 className="font-editorial mb-4 text-2xl font-bold leading-snug text-[#18301D] sm:text-[26px]">
+                    {step.title}
+                  </h3>
+                  <p className="mb-8 text-sm leading-relaxed text-[#574F48] sm:text-[15px]">
+                    {step.description}
+                  </p>
+                </div>
+
+                <Magnetic className="w-full" strength={0.12}>
+                  <a
+                    href={step.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => markVisited(step.id)}
+                    className={`flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-semibold transition-all duration-200 ${theme.cta}`}
+                  >
+                    <span>{step.actionLabel}</span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                </Magnetic>
+              </article>
+            );
+          })}
+        </div>
+
+        <p className="font-mono-tech mt-8 text-xs text-[#786F67]">
+          * Dica: use a mesma conta Google (Gmail) do seu celular Android nos 3 passos.
+        </p>
+      </div>
+    </section>
+  );
+}
