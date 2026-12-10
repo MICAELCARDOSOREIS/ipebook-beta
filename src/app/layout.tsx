@@ -24,7 +24,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ipebook.app"),
+  metadataBase: new URL("https://beta.ipebook.app"),
   title: "IpêBook Beta — Teste Fechado Android · Piripiri, PI",
   description:
     "Entre no teste fechado do IpêBook na Google Play Store em 3 passos diretos: grupo de testadores, aceite do convite e download no Android.",
