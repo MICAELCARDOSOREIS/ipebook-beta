@@ -9,9 +9,7 @@ type RevealProps = {
   yOffset?: number;
 };
 
-/**
- * Revelação cinemática ao entrar na viewport (IntersectionObserver).
- */
+/** Entrada da Hero com conteúdo visível mesmo antes da hidratação. */
 export function Reveal({
   children,
   className = "",
@@ -19,45 +17,31 @@ export function Reveal({
   yOffset = 28,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) {
-      setVisible(true);
-      return;
-    }
+    if (reduceMotion) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            observer.disconnect();
-            break;
-          }
-        }
+    const animation = el.animate(
+      [
+        { opacity: 0, transform: `translate3d(0, ${yOffset}px, 0)` },
+        { opacity: 1, transform: "translate3d(0, 0, 0)" },
+      ],
+      {
+        duration: 650,
+        delay: delayMs,
+        easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+        fill: "backwards",
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
     );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+    return () => animation.cancel();
+  }, [delayMs, yOffset]);
 
   return (
-    <div
-      ref={ref}
-      className={className}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? "translate3d(0, 0, 0)" : `translate3d(0, ${yOffset}px, 0)`,
-        transition: `opacity 350ms ease ${delayMs}ms, transform 650ms cubic-bezier(0.23, 1, 0.32, 1) ${delayMs}ms`,
-      }}
-    >
+    <div ref={ref} className={className}>
       {children}
     </div>
   );

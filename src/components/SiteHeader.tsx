@@ -3,7 +3,6 @@
 import { ArrowRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Magnetic } from "@/components/MotionPrimitives";
-import { BETA_LINKS } from "@/lib/betaLinks";
 
 const NAV_ITEMS = [
   { num: "01", label: "O App", href: "#manifesto" },
@@ -63,12 +62,10 @@ export function SiteHeader() {
         <div className="flex items-center gap-2.5">
           <Magnetic>
             <a
-              href={BETA_LINKS.playStoreUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#58331F] px-4 py-2 text-xs font-semibold text-[#FCFAF5] shadow-sm transition-colors hover:bg-[#6E4028] sm:px-6 sm:py-3 sm:text-sm"
+              href="#fluxo"
+              className="hidden items-center gap-2 rounded-full bg-[#58331F] px-4 py-2 text-xs font-semibold text-[#FCFAF5] shadow-sm transition-colors hover:bg-[#6E4028] min-[380px]:inline-flex sm:px-6 sm:py-3 sm:text-sm"
             >
-              <span>Baixar Beta</span>
+              <span>Entrar no Beta</span>
               <ArrowRight className="h-4 w-4" />
             </a>
           </Magnetic>

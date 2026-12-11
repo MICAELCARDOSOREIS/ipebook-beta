@@ -165,11 +165,17 @@ export function ThreeHeroScene() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isMobile = window.innerWidth < 768;
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: false,
-      antialias: true,
-      powerPreference: "high-performance",
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: false,
+        antialias: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      // O fundo CSS permanece visível quando WebGL não está disponível.
+      return;
+    }
     renderer.autoClear = false;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -215,21 +221,23 @@ export function ThreeHeroScene() {
     rimLight.position.set(-4, -2, 2);
     petalScene.add(rimLight);
 
-    const petalCount = isMobile ? 20 : 42;
+    const petalCount = isMobile ? 12 : 28;
     const petalGeo = createCurvedPetalGeometry();
     const petalMat = new THREE.MeshStandardMaterial({
       color: "#FFFFFF",
-      roughness: 0.42,
-      metalness: 0.06,
+      roughness: 0.66,
+      metalness: 0,
       side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.82,
     });
 
     const instancedPetals = new THREE.InstancedMesh(petalGeo, petalMat, petalCount);
     const palette = [
       new THREE.Color("#F5B718"),
-      new THREE.Color("#F59E0B"),
+      new THREE.Color("#F9C840"),
       new THREE.Color("#FDE047"),
-      new THREE.Color("#D97706"),
+      new THREE.Color("#EAAE16"),
     ];
 
     const instances: PetalInstance[] = Array.from({ length: petalCount }, (_, i) => {
@@ -374,7 +382,7 @@ export function ThreeHeroScene() {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0"
+      className="pointer-events-none fixed inset-0 z-0 bg-[#E7DAC6]"
     />
   );
 }

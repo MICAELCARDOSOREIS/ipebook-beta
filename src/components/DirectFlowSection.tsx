@@ -56,10 +56,6 @@ export function DirectFlowSection() {
     }
   };
 
-  const markVisited = (id: string) => {
-    persist({ ...completed, [id]: true });
-  };
-
   const toggleStep = (id: string) => {
     persist({ ...completed, [id]: !completed[id] });
   };
@@ -172,7 +168,7 @@ export function DirectFlowSection() {
                 }`}
               >
                 <div>
-                  <div className="mb-8 flex items-center justify-between gap-4">
+                  <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
                     <span
                       className={`font-mono-tech inline-flex h-10 items-center rounded-full px-4 text-xs font-semibold tracking-widest ${theme.badge}`}
                     >
@@ -183,7 +179,7 @@ export function DirectFlowSection() {
                       type="button"
                       onClick={() => toggleStep(step.id)}
                       aria-pressed={isDone}
-                      className="font-mono-tech inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#E4DCCF] bg-[#FCFAF5] px-3.5 py-1.5 text-[11px] uppercase tracking-wider text-[#574F48] transition-colors hover:border-[#1E4E27] hover:text-[#18301D]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#E4DCCF] bg-[#FCFAF5] px-3.5 py-1.5 text-xs font-semibold text-[#574F48] transition-colors hover:border-[#1E4E27] hover:text-[#18301D]"
                     >
                       {isDone ? (
                         <>
@@ -193,7 +189,7 @@ export function DirectFlowSection() {
                       ) : (
                         <>
                           <Circle className="h-3.5 w-3.5 text-[#786F67]" />
-                          Marcar
+                          Concluí este passo
                         </>
                       )}
                     </button>
@@ -215,7 +211,6 @@ export function DirectFlowSection() {
                     href={step.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => markVisited(step.id)}
                     className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-semibold transition-all duration-200 ${theme.cta}`}
                   >
                     <span>{step.actionLabel}</span>
@@ -228,7 +223,7 @@ export function DirectFlowSection() {
         </div>
 
         <p className="font-mono-tech mt-8 text-xs text-[#786F67]">
-          * Dica: use a mesma conta Google (Gmail) do seu celular Android nos 3 passos.
+          * Use a mesma conta Google do seu celular Android nos 3 passos. Marque cada passo como concluído somente após finalizá-lo no Google.
         </p>
       </div>
     </section>

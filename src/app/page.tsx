@@ -70,8 +70,9 @@ export default function HomePage() {
             id="topo"
             className="sticky top-0 z-[3] flex min-h-[100svh] flex-col justify-end overflow-hidden px-5 pb-6 pt-24 sm:px-6 sm:pb-8 sm:pt-28 md:px-12 md:pb-10"
           >
-            <div data-gsap="hero-inner" className="flex flex-1 flex-col justify-between">
-              <div className="my-auto grid grid-cols-1 items-end gap-8 pt-2 md:grid-cols-12">
+            <div aria-hidden="true" className="hero-reading-wash pointer-events-none absolute inset-0" />
+            <div data-gsap="hero-inner" className="relative flex flex-1 flex-col justify-between">
+              <div className="my-auto grid grid-cols-1 items-end gap-8 pt-2 md:grid-cols-12 md:items-center">
                 <div className="max-w-md md:col-span-6">
                   <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E4DCCF] bg-[#FCFAF5]/95 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1E4E27]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#2B6334]" />
@@ -79,9 +80,9 @@ export default function HomePage() {
                   </div>
 
                   <Reveal delayMs={120} yOffset={18}>
-                    <h2 className="mb-3 text-2xl font-bold leading-tight tracking-tight text-[#2D241E] sm:text-3xl md:text-[34px]">
-                      Uma boa história merece continuar.
-                    </h2>
+                    <h1 className="font-editorial mb-3 text-[clamp(2rem,7.6vw,3.5rem)] font-bold leading-[1.08] tracking-[-0.035em] text-[#2D241E]">
+                      Entre no beta fechado do IpêBook.
+                    </h1>
                   </Reveal>
 
                   <Reveal delayMs={200} yOffset={20}>
@@ -96,9 +97,9 @@ export default function HomePage() {
                       <Magnetic strength={0.18} className="w-full sm:w-auto">
                         <a
                           href="#fluxo"
-                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-[#58331F]/30 bg-[#FCFAF5]/95 px-5 py-3 text-xs font-semibold text-[#58331F] transition-colors hover:border-[#58331F] hover:bg-[#FFFFFF] sm:w-auto"
+                          className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full border border-[#F5B718] bg-[#F5B718] px-6 py-3 text-sm font-bold text-[#1D1406] shadow-[0_8px_24px_rgba(88,51,31,0.12)] transition-[background-color,transform,box-shadow] duration-150 hover:bg-[#EAAE16] hover:shadow-[0_10px_28px_rgba(88,51,31,0.18)] motion-safe:active:scale-[0.96] sm:w-auto"
                         >
-                          <span>Começar pelos 3 passos</span>
+                          <span>Entrar no beta em 3 passos</span>
                           <ArrowDown className="h-3.5 w-3.5" />
                         </a>
                       </Magnetic>
@@ -118,7 +119,7 @@ export default function HomePage() {
                 {/* Resumo editorial rápido e clicável à direita no desktop */}
                 <div className="hidden md:col-span-5 md:col-start-8 md:block">
                   <Reveal delayMs={240} yOffset={20}>
-                    <div className="rounded-3xl border border-[#E4DCCF] bg-[#FCFAF5]/88 p-6 backdrop-blur-sm">
+                    <div className="rounded-3xl border border-[#E4DCCF] bg-[#FCFAF5]/94 p-6 shadow-[0_16px_48px_rgba(88,51,31,0.07)] backdrop-blur-sm">
                       <p className="font-mono-tech mb-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#786F67]">
                         Acesso rápido · 3 etapas
                       </p>
@@ -168,10 +169,10 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="overflow-hidden pt-4 sm:pt-6">
-                <h1 className="animate-hero-line select-none text-[clamp(3.6rem,17.5vw,13.5rem)] font-bold leading-[0.86] tracking-[-0.045em] text-[#58331F]">
+              <div className="pt-4 sm:pt-6">
+                <p aria-hidden="true" className="animate-hero-line select-none text-[clamp(3.6rem,15vw,11.5rem)] font-bold leading-[0.98] tracking-[-0.045em] text-[#58331F]">
                   IpêBook
-                </h1>
+                </p>
               </div>
             </div>
           </section>

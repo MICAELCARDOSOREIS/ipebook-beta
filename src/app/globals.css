@@ -45,6 +45,28 @@ body {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
+.hero-reading-wash {
+  background: linear-gradient(
+    180deg,
+    rgba(252, 250, 245, 0.52),
+    rgba(252, 250, 245, 0.84) 30%,
+    rgba(252, 250, 245, 0.78) 72%,
+    transparent
+  );
+}
+
+@media (min-width: 768px) {
+  .hero-reading-wash {
+    background: linear-gradient(
+      90deg,
+      rgba(252, 250, 245, 0.94),
+      rgba(252, 250, 245, 0.74) 34%,
+      rgba(252, 250, 245, 0.18) 66%,
+      transparent 86%
+    );
+  }
+}
+
 ::selection {
   background-color: var(--ipe-gold);
   color: #1d1406;

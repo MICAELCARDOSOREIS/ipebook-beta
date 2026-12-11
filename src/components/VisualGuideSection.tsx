@@ -10,13 +10,26 @@ export function VisualGuideSection() {
   const [modalIndex, setModalIndex] = useState<number | null>(null);
   const spotlightRef = useRef<HTMLDivElement | null>(null);
   const originRectRef = useRef<DOMRect | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
   const thumbRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  useLayoutEffect(() => {
+    if (modalIndex === null) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+    dialog.querySelector<HTMLButtonElement>("[data-close-dialog]")?.focus();
+    return () => {
+      if (dialog.open) dialog.close();
+      triggerRef.current?.focus();
+    };
+  }, [modalIndex !== null]);
 
   useEffect(() => {
     if (modalIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setModalIndex(null);
       if (e.key === "ArrowRight") {
         setModalIndex((prev) =>
           prev === null ? null : (prev + 1) % VISUAL_GUIDE_STEPS.length,
@@ -97,8 +110,13 @@ export function VisualGuideSection() {
   const openModal = (idx: number) => {
     const thumbEl = thumbRefs.current[idx];
     originRectRef.current = thumbEl ? thumbEl.getBoundingClientRect() : null;
+    triggerRef.current = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
     setModalIndex(idx);
   };
+
+  const closeModal = () => setModalIndex(null);
 
   const current = VISUAL_GUIDE_STEPS[selectedIdx];
   const modalStep = modalIndex !== null ? VISUAL_GUIDE_STEPS[modalIndex] : null;
@@ -208,12 +226,17 @@ export function VisualGuideSection() {
 
       {/* Shared Element Modal */}
       {modalStep && modalIndex !== null ? (
-        <div
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          ref={dialogRef}
           aria-label={`Passo ${modalStep.number}: ${modalStep.title}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18301D]/75 p-4 backdrop-blur-sm"
-          onClick={() => setModalIndex(null)}
+          className="fixed inset-0 z-50 m-0 h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-transparent p-4 backdrop:bg-[#18301D]/75 backdrop:backdrop-blur-sm open:flex"
+          onCancel={(e) => {
+            e.preventDefault();
+            closeModal();
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeModal();
+          }}
         >
           <div
             ref={modalRef}
@@ -231,7 +254,8 @@ export function VisualGuideSection() {
               </div>
               <button
                 type="button"
-                onClick={() => setModalIndex(null)}
+                onClick={closeModal}
+                data-close-dialog
                 aria-label="Fechar ampliação"
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#D3C8B6] bg-[#FFFFFF] text-[#1C241E] transition-colors hover:border-[#1E4E27] hover:text-[#1E4E27]"
               >
@@ -282,7 +306,7 @@ export function VisualGuideSection() {
               </div>
             </div>
           </div>
-        </div>
+        </dialog>
       ) : null}
     </section>
   );

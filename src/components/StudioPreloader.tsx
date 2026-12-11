@@ -12,7 +12,12 @@ export function StudioPreloader() {
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const alreadyPlayed = window.sessionStorage.getItem("ipebook-beta-intro-v2");
+    let alreadyPlayed: string | null = null;
+    try {
+      alreadyPlayed = window.sessionStorage.getItem("ipebook-beta-intro-v2");
+    } catch {
+      // Navegação privada pode bloquear o armazenamento.
+    }
     if (reduceMotion || alreadyPlayed) {
       setHidden(true);
       return;
@@ -31,7 +36,11 @@ export function StudioPreloader() {
       if (t < 1) {
         frame = window.requestAnimationFrame(tick);
       } else {
-        window.sessionStorage.setItem("ipebook-beta-intro-v2", "1");
+        try {
+          window.sessionStorage.setItem("ipebook-beta-intro-v2", "1");
+        } catch {
+          // A animação termina normalmente sem armazenamento.
+        }
         setTimeout(() => setDone(true), 120);
         setTimeout(() => setHidden(true), 820);
       }
