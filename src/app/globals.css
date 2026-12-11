@@ -190,6 +190,26 @@ body {
   animation: heroWordIn 1100ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .beta-step-check {
+    animation: beta-step-check 240ms ease-out;
+  }
+
+  .beta-step-next {
+    animation: beta-step-next 450ms ease-out;
+  }
+}
+
+@keyframes beta-step-check {
+  0% { transform: scale(0.75); }
+  65% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@keyframes beta-step-next {
+  45% { transform: translate(3px, -3px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
