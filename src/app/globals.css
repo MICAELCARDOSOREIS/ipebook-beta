@@ -24,6 +24,8 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  scroll-padding-bottom: 5rem;
   background-color: var(--bg-void);
   color: var(--ink-cream);
 }
@@ -65,6 +67,11 @@ body {
       transparent 86%
     );
   }
+}
+
+:where(a, button, input):focus-visible {
+  outline: 3px solid var(--leather);
+  outline-offset: 3px;
 }
 
 ::selection {

@@ -2,6 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import { BETA_LINKS } from "@/lib/betaLinks";
 
 type FaqItem = {
   id: string;
@@ -16,21 +17,21 @@ const FAQ_ITEMS: readonly FaqItem[] = [
     id: "conta-google",
     question: "Aparece “Item não encontrado” ou “App não disponível” na Play Store",
     answer:
-      "Isso acontece quando a Play Store do celular está usando um Gmail diferente do que entrou no Grupo de Testadores. Confira no aplicativo da Play Store (ícone do perfil no canto superior direito) se a conta ativa é exatamente a mesma.",
+      "Confira a conta ativa no ícone de perfil da Play Store. Use a mesma conta com que você entrou no grupo e confirme que aceitou o convite do teste antes de abrir a loja.",
   },
   {
     id: "propagacao",
     question: "Acabei de entrar no grupo, mas o link do teste ainda não liberou",
     answer:
-      "Após clicar em “Participar do grupo”, o Google pode levar de 2 a 5 minutos para sincronizar a permissão na Play Store. Aguarde um instante, feche completamente a Play Store e abra o passo 02 novamente.",
+      "Confira no Google Grupos se sua participação foi confirmada. Abra o convite novamente usando a mesma conta. Se o acesso continuar indisponível, entre em contato com a equipe.",
   },
   {
     id: "suporte",
-    question: "Ainda deu erro ou quero enviar feedback sobre o app",
+    question: "Ainda não consigo instalar",
     answer:
-      "Fale direto com a equipe do IpêBook informando o modelo do seu Android e em qual passo parou. Respondemos rápido para liberar seu acesso.",
-    actionLabel: "Enviar e-mail para ipebook738@gmail.com",
-    actionHref: "mailto:ipebook738@gmail.com?subject=Ajuda%20Beta%20Ip%C3%AABook",
+      "Conte em qual passo parou, qual mensagem apareceu e o modelo do seu Android.",
+    actionLabel: "Pedir ajuda por e-mail",
+    actionHref: BETA_LINKS.supportUrl,
   },
 ];
 
@@ -40,13 +41,14 @@ export function FaqAccordionSection() {
   return (
     <section
       id="duvidas"
+      tabIndex={-1}
       aria-labelledby="duvidas-titulo"
       className="border-t border-[#E4DCCF] bg-[#FFFFFF] py-16 md:py-24"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 md:grid-cols-12 md:px-12">
-        <div className="md:col-span-4" data-gsap="reveal-title">
+        <div className="md:col-span-4">
           <p className="font-mono-tech mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#D97706]">
-            04 // Suporte Rápido
+            Ajuda para instalar
           </p>
           <h2
             id="duvidas-titulo"
@@ -55,7 +57,7 @@ export function FaqAccordionSection() {
             Deu erro na Play Store?
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#574F48]">
-            Respostas diretas para os 3 casos mais comuns ao entrar no teste fechado.
+            Confira o que fazer se o grupo, o convite ou a Play Store não liberar o acesso.
           </p>
         </div>
 
@@ -67,6 +69,7 @@ export function FaqAccordionSection() {
                 <button
                   type="button"
                   aria-expanded={isOpen}
+                  aria-controls={`resposta-${item.id}`}
                   onClick={() => setOpenId(isOpen ? null : item.id)}
                   className="flex min-h-[44px] w-full items-center justify-between gap-4 text-left"
                 >
@@ -82,24 +85,18 @@ export function FaqAccordionSection() {
                   </span>
                 </button>
 
-                <div
-                  className={`grid transition-[grid-template-rows] duration-[480ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                  }`}
-                >
-                  <div className="overflow-hidden">
-                    <p className="pt-3 text-sm leading-relaxed text-[#574F48] sm:text-[15px]">
-                      {item.answer}
-                    </p>
-                    {item.actionHref && item.actionLabel ? (
-                      <a
-                        href={item.actionHref}
-                        className="mt-3 inline-flex min-h-[40px] items-center text-xs font-semibold text-[#1E4E27] underline underline-offset-4 hover:text-[#2B6334]"
-                      >
-                        {item.actionLabel}
-                      </a>
-                    ) : null}
-                  </div>
+                <div id={`resposta-${item.id}`} hidden={!isOpen}>
+                  <p className="pt-3 text-sm leading-relaxed text-[#574F48] sm:text-[15px]">
+                    {item.answer}
+                  </p>
+                  {item.actionHref && item.actionLabel ? (
+                    <a
+                      href={item.actionHref}
+                      className="mt-3 inline-flex min-h-[44px] items-center text-xs font-semibold text-[#1E4E27] underline underline-offset-4 hover:text-[#2B6334]"
+                    >
+                      {item.actionLabel}
+                    </a>
+                  ) : null}
                 </div>
               </div>
             );
