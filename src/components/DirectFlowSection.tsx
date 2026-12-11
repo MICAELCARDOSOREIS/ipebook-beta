@@ -1,132 +1,233 @@
 "use client";
 
+import { ArrowUpRight, CheckCircle2, Circle, RotateCcw, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { StepVisualGuide } from "@/components/VisualGuideSection";
-import { BETA_LINKS, DIRECT_STEPS, VISUAL_GUIDE_STEPS } from "@/lib/betaLinks";
+import { Magnetic } from "@/components/MotionPrimitives";
+import { BETA_LINKS, DIRECT_STEPS, type DirectStep } from "@/lib/betaLinks";
 
 const STORAGE_KEY = "ipebook-beta-steps-v1";
-const SECONDARY_ACTION = "inline-flex min-h-[44px] items-center rounded-full border border-[#D3C8B6] px-4 text-sm font-semibold text-[#18301D] hover:bg-[#F2EDE5]";
+
+const ACCENT_MAP: Record<
+  DirectStep["accent"],
+  {
+    badge: string;
+    borderHover: string;
+    cta: string;
+  }
+> = {
+  gold: {
+    badge: "bg-[#F5B718] text-[#1D1406]",
+    borderHover: "hover:border-[#D97706]",
+    cta: "bg-[#F5B718] text-[#1D1406] hover:bg-[#eab012]",
+  },
+  foliage: {
+    badge: "bg-[#1E4E27] text-[#FCFAF5]",
+    borderHover: "hover:border-[#1E4E27]",
+    cta: "bg-[#1E4E27] text-[#FCFAF5] hover:bg-[#2B6334]",
+  },
+  leather: {
+    badge: "bg-[#58331F] text-[#FCFAF5]",
+    borderHover: "hover:border-[#58331F]",
+    cta: "bg-[#58331F] text-[#FCFAF5] hover:bg-[#6e4028]",
+  },
+};
 
 export function DirectFlowSection() {
   const [completed, setCompleted] = useState<Record<string, boolean>>({});
-  const [canShare, setCanShare] = useState(false);
   const [shareStatus, setShareStatus] = useState("");
 
   useEffect(() => {
-    setCanShare(typeof navigator.share === "function");
     try {
-      const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}");
-      setCompleted(Object.fromEntries(DIRECT_STEPS.map(({ id }) => [id, saved?.[id] === true])));
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const steps = JSON.parse(saved);
+        setCompleted(Object.fromEntries(DIRECT_STEPS.map(({ id }) => [id, steps?.[id] === true])));
+      }
     } catch {
-      // O checklist também funciona durante a sessão sem acesso ao armazenamento.
+      // Ignora erro de storage em navegação privada restrita
     }
   }, []);
 
-  function persist(next: Record<string, boolean>) {
+  const persist = (next: Record<string, boolean>) => {
     setCompleted(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
-      // O estado da sessão já foi atualizado.
+      // Ignora erro de storage
     }
-  }
+  };
 
-  async function shareLink() {
+  const toggleStep = (id: string) => {
+    persist({ ...completed, [id]: !completed[id] });
+  };
+
+  const resetProgress = () => {
+    persist({});
+  };
+
+  const handleShare = async () => {
     setShareStatus("");
-    try {
-      await navigator.share({
-        title: "IpêBook Beta Android",
-        text: "Participe do teste fechado do IpêBook no Android.",
-        url: BETA_LINKS.siteUrl,
-      });
-    } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") return;
-      setShareStatus("Não foi possível compartilhar. Use “Copiar link”.");
+    const shareUrl = BETA_LINKS.siteUrl;
+    const shareData = {
+      title: "IpêBook Beta Android — Piripiri, PI",
+      text: "Entre no teste fechado do IpêBook na Play Store em 3 passos diretos:",
+      url: shareUrl,
+    };
+
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
+      }
     }
-  }
 
-  async function copyLink() {
-    setShareStatus("");
     try {
-      await navigator.clipboard.writeText(BETA_LINKS.siteUrl);
-      setShareStatus("Link copiado.");
+      await navigator.clipboard.writeText(shareUrl);
+      setShareStatus("Link copiado!");
     } catch {
       setShareStatus("Não foi possível copiar. O endereço é beta.ipebook.app.");
     }
-  }
+  };
 
-  const nextStep = DIRECT_STEPS.find(({ id }) => !completed[id]);
-  const doneCount = DIRECT_STEPS.filter(({ id }) => completed[id]).length;
+  const doneCount = DIRECT_STEPS.filter((s) => completed[s.id]).length;
 
   return (
-    <section id="fluxo" tabIndex={-1} aria-labelledby="fluxo-titulo" className="bg-[#FCFAF5] py-14 md:py-20">
+    <section
+      id="fluxo"
+      tabIndex={-1}
+      aria-labelledby="fluxo-titulo"
+      className="relative z-10 bg-[#FCFAF5] py-14 md:py-28"
+    >
       <div className="mx-auto max-w-7xl px-6 md:px-10">
-        <h2 id="fluxo-titulo" className="font-editorial text-4xl font-bold tracking-tight text-[#18301D] sm:text-5xl">
-          Como instalar o beta
-        </h2>
-        <p className="mt-3 text-[#574F48]">Use a mesma conta Google do seu Android em todos os passos.</p>
-        <p className="mt-1 text-sm text-[#574F48]">Se estiver no iPhone ou no computador, abra esta página no seu Android para instalar.</p>
+        <div className="mb-12 flex flex-col justify-between gap-8 md:mb-14 md:flex-row md:items-end">
+          <div className="max-w-2xl" data-gsap="reveal-title">
+            <p className="font-mono-tech mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-[#2B6334]">
+              01 // Fluxo Direto de Acesso
+            </p>
+            <h2
+              id="fluxo-titulo"
+              className="font-editorial text-4xl font-bold leading-[1.02] tracking-tight text-[#18301D] sm:text-5xl md:text-6xl"
+            >
+              Três passos e você já está lendo no app.
+            </h2>
+          </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <p role="status" className="text-sm text-[#574F48]">
-            <strong className="text-[#18301D]">Minha lista de instalação</strong>
-            {" · "}{doneCount} de {DIRECT_STEPS.length} concluídos
-          </p>
-          <button
-            type="button"
-            onClick={() => persist({})}
-            disabled={doneCount === 0}
-            className={`${SECONDARY_ACTION} disabled:opacity-50`}
-          >
-            Reiniciar lista
-          </button>
+          <div className="flex flex-wrap items-end justify-between gap-4 border-l border-[#D3C8B6] pl-5 md:flex-col md:items-end md:border-l-0 md:border-r md:pl-0 md:pr-5">
+            <div>
+              <span className="font-mono-tech block text-xs uppercase tracking-[0.18em] text-[#574F48]">
+                Seu progresso
+              </span>
+              <div className="flex items-baseline gap-2">
+                <span className="font-editorial text-3xl font-bold text-[#1E4E27]">
+                  {doneCount}
+                </span>
+                <span className="font-mono-tech text-sm text-[#786F67]">
+                  / {DIRECT_STEPS.length} concluídos
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {doneCount > 0 ? (
+                <button
+                  type="button"
+                  onClick={resetProgress}
+                  aria-label="Reiniciar progresso dos passos"
+                  className="font-mono-tech inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E4DCCF] bg-[#FFFFFF] px-3 py-1 text-[11px] text-[#574F48] transition-colors hover:border-[#58331F] hover:text-[#58331F]"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Reiniciar
+                </button>
+              ) : null}
+
+              <button
+                type="button"
+                onClick={handleShare}
+                className="font-mono-tech inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E4DCCF] bg-[#FFFFFF] px-3.5 py-1 text-[11px] font-medium text-[#1E4E27] transition-colors hover:border-[#1E4E27]"
+              >
+                <Share2 className="h-3 w-3" />
+                Convidar amigo
+              </button>
+            </div>
+            <p role="status" className="text-sm text-[#574F48]">{shareStatus}</p>
+          </div>
         </div>
 
-        <ol id="guia" className="mt-4 grid gap-4 lg:grid-cols-3">
-          {DIRECT_STEPS.map((step) => {
-            const isDone = completed[step.id] === true;
-            const isNext = nextStep?.id === step.id;
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3 lg:pb-14">
+          {DIRECT_STEPS.map((step, idx) => {
+            const theme = ACCENT_MAP[step.accent];
+            const isDone = Boolean(completed[step.id]);
+            const staggerOffset =
+              idx === 1 ? "lg:mt-6" : idx === 2 ? "lg:mt-12" : "";
+
             return (
-              <li
+              <article
                 key={step.id}
-                aria-current={isNext ? "step" : undefined}
-                className={`flex flex-col rounded-3xl border bg-white p-5 md:p-6 ${isNext ? "border-[#1E4E27]" : "border-[#E4DCCF]"}`}
+                data-gsap="scrub-card"
+                className={`group relative flex flex-col justify-between rounded-3xl border border-[#E4DCCF] bg-[#FFFFFF] p-7 shadow-sm transition-colors duration-300 ${staggerOffset} ${theme.borderHover} ${
+                  isDone ? "ring-2 ring-[#F5B718]" : ""
+                }`}
               >
-                <p className="mb-2 text-sm font-semibold text-[#1E4E27]">
-                  Passo {Number(step.number)}{isNext ? " · Próximo passo" : ""}
-                </p>
-                <h3 className="font-editorial text-2xl font-bold text-[#18301D]">{step.title}</h3>
-                <p className="mb-4 mt-2 text-[#574F48]">{step.description}</p>
-                <a
-                  href={step.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-auto inline-flex min-h-[48px] items-center justify-center rounded-2xl bg-[#1E4E27] px-4 text-center text-sm font-semibold text-white hover:bg-[#2B6334]"
-                >
-                  {step.actionLabel}
-                </a>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
-                  <StepVisualGuide screens={step.guideScreens.map((index) => VISUAL_GUIDE_STEPS[index])} />
-                  <label className="inline-flex min-h-[44px] items-center gap-2 text-sm text-[#18301D]">
-                    <input
-                      type="checkbox"
-                      checked={isDone}
-                      onChange={(event) => persist({ ...completed, [step.id]: event.currentTarget.checked })}
-                      className="size-4 accent-[#1E4E27]"
-                    />
-                    Concluído <span className="sr-only"> (passo {Number(step.number)})</span>
-                  </label>
+                <div>
+                  <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+                    <span
+                      className={`font-mono-tech inline-flex h-10 items-center rounded-full px-4 text-xs font-semibold tracking-widest ${theme.badge}`}
+                    >
+                      PASSO {step.number}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleStep(step.id)}
+                      aria-pressed={isDone}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#E4DCCF] bg-[#FCFAF5] px-3.5 py-1.5 text-xs font-semibold text-[#574F48] transition-colors hover:border-[#1E4E27] hover:text-[#18301D]"
+                    >
+                      {isDone ? (
+                        <>
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[#1E4E27]" />
+                          Feito
+                        </>
+                      ) : (
+                        <>
+                          <Circle className="h-3.5 w-3.5 text-[#786F67]" />
+                          Concluí este passo
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <p className="font-mono-tech mb-2 text-[11px] uppercase tracking-[0.2em] text-[#786F67]">
+                    {step.eyebrow}
+                  </p>
+                  <h3 className="font-editorial mb-4 text-2xl font-bold leading-snug text-[#18301D] sm:text-[26px]">
+                    {step.title}
+                  </h3>
+                  <p className="mb-8 text-sm leading-relaxed text-[#574F48] sm:text-[15px]">
+                    {step.description}
+                  </p>
                 </div>
-              </li>
+
+                <Magnetic className="w-full" strength={0.12}>
+                  <a
+                    href={step.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-semibold transition-all duration-200 ${theme.cta}`}
+                  >
+                    <span>{step.actionLabel}</span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                </Magnetic>
+              </article>
             );
           })}
-        </ol>
-
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          {canShare && <button type="button" onClick={shareLink} className={SECONDARY_ACTION}>Compartilhar convite</button>}
-          <button type="button" onClick={copyLink} className={SECONDARY_ACTION}>Copiar link do beta</button>
-          <p role="status" className="text-sm text-[#574F48]">{shareStatus}</p>
         </div>
+
+        <p className="font-mono-tech mt-8 text-xs text-[#786F67]">
+          * Use a mesma conta Google do seu celular Android nos 3 passos. Marque cada passo como concluído somente após finalizá-lo no Google.
+        </p>
       </div>
     </section>
   );
