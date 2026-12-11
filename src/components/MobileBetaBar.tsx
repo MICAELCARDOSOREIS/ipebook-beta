@@ -19,19 +19,19 @@ export function MobileBetaBar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  if (!visible) return null;
+
   return (
     <div
-      className={`fixed bottom-0 left-0 right-0 z-40 border-t border-[#E4DCCF] bg-[#FCFAF5]/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md transition-transform duration-300 md:hidden ${
-        visible ? "translate-y-0" : "translate-y-full"
-      }`}
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#E4DCCF] bg-[#FCFAF5]/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md md:hidden"
     >
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs font-semibold text-[#58331F]">Beta Android · 3 passos</span>
         <a
           href="#fluxo"
-          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#1E4E27] px-5 py-2 text-xs font-semibold text-[#FCFAF5] shadow-sm transition-colors active:bg-[#2B6334]"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1E4E27] px-5 py-2 text-xs font-semibold text-[#FCFAF5] shadow-sm transition-colors active:bg-[#2B6334]"
         >
-          <span>Ver como entrar</span>
+          <span>Como instalar</span>
           <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
       </div>
