@@ -56,14 +56,14 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       // 3. Scroll-Linked Reveal / Scrubbing nos cartões do fluxo
       const isDesktop = window.innerWidth >= 768;
       gsap.utils.toArray<HTMLElement>("[data-gsap='scrub-card']").forEach((el, idx) => {
-        const fromX = isDesktop ? (idx % 2 === 0 ? -18 : 18) : 0;
+        const fromX = isDesktop ? (idx % 2 === 0 ? -8 : 8) : 0;
         gsap.fromTo(
           el,
           {
-            opacity: 0.3,
-            scale: 0.94,
+            opacity: 0.85,
+            scale: 0.985,
             x: fromX,
-            y: 32,
+            y: 14,
           },
           {
             opacity: 1,
@@ -74,8 +74,8 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
             scrollTrigger: {
               trigger: el,
               start: "top 95%",
-              end: "top 58%",
-              scrub: 0.6,
+              end: "top 72%",
+              scrub: 0.3,
             },
           },
         );

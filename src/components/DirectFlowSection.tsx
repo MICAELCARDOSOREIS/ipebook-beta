@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, CheckCircle2, Circle, RotateCcw, Share2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Magnetic } from "@/components/MotionPrimitives";
 import { BETA_LINKS, DIRECT_STEPS, type DirectStep } from "@/lib/betaLinks";
 
@@ -32,38 +32,88 @@ const ACCENT_MAP: Record<
   },
 };
 
+type Progress = Record<string, boolean>;
+
+function readProgress(raw: string | null): Progress {
+  try {
+    const saved = JSON.parse(raw ?? "{}");
+    return Object.fromEntries(DIRECT_STEPS.map(({ id }) => [id, saved?.[id] === true]));
+  } catch {
+    return {};
+  }
+}
+
 export function DirectFlowSection() {
-  const [completed, setCompleted] = useState<Record<string, boolean>>({});
+  const [completed, setCompleted] = useState<Progress>({});
+  const progress = useRef<Progress>({});
+  const storageAvailable = useRef(true);
   const [shareStatus, setShareStatus] = useState("");
+
+  const showProgress = useCallback((next: Progress) => {
+    progress.current = next;
+    setCompleted(next);
+  }, []);
+
+  const persist = useCallback((update: (current: Progress) => Progress) => {
+    let current = progress.current;
+    if (storageAvailable.current) {
+      try {
+        current = readProgress(window.localStorage.getItem(STORAGE_KEY));
+      } catch {
+        storageAvailable.current = false;
+      }
+    }
+
+    const next = update(current);
+    showProgress(next);
+    if (storageAvailable.current) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        storageAvailable.current = false;
+      }
+    }
+  }, [showProgress]);
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const steps = JSON.parse(saved);
-        setCompleted(Object.fromEntries(DIRECT_STEPS.map(({ id }) => [id, steps?.[id] === true])));
+      showProgress(readProgress(window.localStorage.getItem(STORAGE_KEY)));
+    } catch {
+      storageAvailable.current = false;
+    }
+
+    function syncProgress(event: StorageEvent) {
+      if (storageAvailable.current && event.storageArea === window.localStorage && (event.key === STORAGE_KEY || event.key === null)) {
+        showProgress(readProgress(event.newValue));
       }
-    } catch {
-      // Ignora erro de storage em navegação privada restrita
     }
-  }, []);
 
-  const persist = (next: Record<string, boolean>) => {
-    setCompleted(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // Ignora erro de storage
+    function markOpenedStep(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== (event.type === "auxclick" ? 1 : 0)) return;
+      if (!(event.target instanceof Element)) return;
+
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+      const step = DIRECT_STEPS.find(({ href }) => link?.href === href);
+      if (step) persist((current) => current[step.id] ? current : { ...current, [step.id]: true });
     }
-  };
 
-  const toggleStep = (id: string) => {
-    persist({ ...completed, [id]: !completed[id] });
-  };
+    window.addEventListener("storage", syncProgress);
+    window.addEventListener("click", markOpenedStep);
+    window.addEventListener("auxclick", markOpenedStep);
+    return () => {
+      window.removeEventListener("storage", syncProgress);
+      window.removeEventListener("click", markOpenedStep);
+      window.removeEventListener("auxclick", markOpenedStep);
+    };
+  }, [persist, showProgress]);
 
-  const resetProgress = () => {
-    persist({});
-  };
+  function toggleStep(id: string) {
+    persist((current) => ({ ...current, [id]: !current[id] }));
+  }
+
+  function resetProgress() {
+    persist(() => ({}));
+  }
 
   const handleShare = async () => {
     setShareStatus("");
@@ -92,6 +142,7 @@ export function DirectFlowSection() {
   };
 
   const doneCount = DIRECT_STEPS.filter((s) => completed[s.id]).length;
+  const nextStepId = DIRECT_STEPS.find((step) => !completed[step.id])?.id;
 
   return (
     <section
@@ -116,16 +167,29 @@ export function DirectFlowSection() {
 
           <div className="flex flex-wrap items-end justify-between gap-4 border-l border-[#D3C8B6] pl-5 md:flex-col md:items-end md:border-l-0 md:border-r md:pl-0 md:pr-5">
             <div>
-              <span className="font-mono-tech block text-xs uppercase tracking-[0.18em] text-[#574F48]">
+              <span id="beta-progress-label" className="font-mono-tech block text-xs uppercase tracking-[0.18em] text-[#574F48]">
                 Seu progresso
               </span>
-              <div className="flex items-baseline gap-2">
+              <div role="status" className="flex items-baseline gap-2">
                 <span className="font-editorial text-3xl font-bold text-[#1E4E27]">
                   {doneCount}
                 </span>
                 <span className="font-mono-tech text-sm text-[#786F67]">
                   / {DIRECT_STEPS.length} concluídos
                 </span>
+              </div>
+              <div
+                role="progressbar"
+                aria-labelledby="beta-progress-label"
+                aria-valuemin={0}
+                aria-valuemax={DIRECT_STEPS.length}
+                aria-valuenow={doneCount}
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E4DCCF]"
+              >
+                <div
+                  className="h-full origin-left rounded-full bg-[#1E4E27] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
+                  style={{ transform: `scaleX(${doneCount / DIRECT_STEPS.length})` }}
+                />
               </div>
             </div>
 
@@ -159,6 +223,7 @@ export function DirectFlowSection() {
           {DIRECT_STEPS.map((step, idx) => {
             const theme = ACCENT_MAP[step.accent];
             const isDone = Boolean(completed[step.id]);
+            const isNext = nextStepId === step.id;
             const staggerOffset =
               idx === 1 ? "lg:mt-6" : idx === 2 ? "lg:mt-12" : "";
 
@@ -166,8 +231,9 @@ export function DirectFlowSection() {
               <article
                 key={step.id}
                 data-gsap="scrub-card"
+                aria-current={isNext ? "step" : undefined}
                 className={`group relative flex flex-col justify-between rounded-3xl border border-[#E4DCCF] bg-[#FFFFFF] p-7 shadow-sm transition-colors duration-300 ${staggerOffset} ${theme.borderHover} ${
-                  isDone ? "ring-2 ring-[#F5B718]" : ""
+                  isDone ? "ring-2 ring-[#F5B718]" : isNext && doneCount > 0 ? "ring-1 ring-[#B5C6B1]" : ""
                 }`}
               >
                 <div>
@@ -186,7 +252,7 @@ export function DirectFlowSection() {
                     >
                       {isDone ? (
                         <>
-                          <CheckCircle2 className="h-3.5 w-3.5 text-[#1E4E27]" />
+                          <CheckCircle2 className="beta-step-check h-3.5 w-3.5 text-[#1E4E27]" />
                           Feito
                         </>
                       ) : (
@@ -217,7 +283,9 @@ export function DirectFlowSection() {
                     className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-sm font-semibold transition-all duration-200 ${theme.cta}`}
                   >
                     <span>{step.actionLabel}</span>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <span className={isNext && doneCount > 0 ? "beta-step-next" : undefined}>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
                   </a>
                 </Magnetic>
               </article>
@@ -226,7 +294,7 @@ export function DirectFlowSection() {
         </div>
 
         <p className="font-mono-tech mt-8 text-xs text-[#786F67]">
-          * Use a mesma conta Google do seu celular Android nos 3 passos. Marque cada passo como concluído somente após finalizá-lo no Google.
+          Ao abrir um link, a etapa é marcada neste navegador. Conclua a ação no Google usando a mesma conta do seu Android nos três passos. Você pode desmarcar uma etapa a qualquer momento.
         </p>
       </div>
     </section>
