@@ -33,19 +33,6 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
 
-      // 1. Hero sticky recua suavemente enquanto o Manifesto desliza por cima
-      gsap.to("[data-gsap='hero-inner']", {
-        y: -40,
-        opacity: 0.15,
-        ease: "none",
-        scrollTrigger: {
-          trigger: "[data-beta-content]",
-          start: "top bottom",
-          end: "top top",
-          scrub: true,
-        },
-      });
-
       // 2. Títulos editoriais com wipe horizontal crz.studio (clip-path inset + deslocamento)
       gsap.utils.toArray<HTMLElement>("[data-gsap='reveal-title']").forEach((el) => {
         gsap.fromTo(
@@ -66,6 +53,52 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
         );
       });
 
+      // 3. Scroll-Linked Reveal / Scrubbing nos cartões do fluxo
+      const isDesktop = window.innerWidth >= 768;
+      gsap.utils.toArray<HTMLElement>("[data-gsap='scrub-card']").forEach((el, idx) => {
+        const fromX = isDesktop ? (idx % 2 === 0 ? -18 : 18) : 0;
+        gsap.fromTo(
+          el,
+          {
+            opacity: 0.3,
+            scale: 0.94,
+            x: fromX,
+            y: 32,
+          },
+          {
+            opacity: 1,
+            scale: 1,
+            x: 0,
+            y: 0,
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 95%",
+              end: "top 58%",
+              scrub: 0.6,
+            },
+          },
+        );
+      });
+
+      // 4. Faixa horizontal de miniaturas desliza suavemente com o scroll (apenas desktop)
+      if (isDesktop) {
+        gsap.fromTo(
+          "[data-gsap='horizontal-strip']",
+          { x: 40 },
+          {
+            x: -40,
+            ease: "none",
+            scrollTrigger: {
+              trigger: "[data-gsap='horizontal-strip']",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.8,
+            },
+          },
+        );
+      }
+
       void document.fonts?.ready.then(() => {
         ScrollTrigger.refresh();
       });
@@ -74,6 +107,21 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
         gsap.ticker.remove(tick);
         lenis.destroy();
       };
+    });
+
+    // 1. Hero sticky recua suavemente enquanto o Manifesto desliza por cima
+    mm.add("(min-width: 768px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)", () => {
+      gsap.to("[data-gsap='hero-inner']", {
+        y: -40,
+        opacity: 0.15,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "[data-gsap='manifesto-wipe']",
+          start: "top bottom",
+          end: "top top",
+          scrub: true,
+        },
+      });
     });
 
     return () => {

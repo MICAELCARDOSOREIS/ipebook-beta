@@ -164,14 +164,13 @@ export function ThreeHeroScene() {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isMobile = window.innerWidth < 768;
-    const content = document.querySelector("[data-beta-content]");
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: false,
         antialias: true,
-        powerPreference: "low-power",
+        powerPreference: "high-performance",
       });
     } catch {
       // O fundo CSS permanece visível quando WebGL não está disponível.
@@ -280,7 +279,6 @@ export function ThreeHeroScene() {
         document.documentElement.scrollHeight - window.innerHeight,
       );
       scrollRatio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      syncAnimation();
     };
 
     const onResize = () => {
@@ -288,9 +286,11 @@ export function ThreeHeroScene() {
       uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
       petalCamera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
       petalCamera.updateProjectionMatrix();
-      if (reduceMotion) animate();
-      else syncAnimation();
     };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
 
     const clock = new THREE.Clock();
 
@@ -355,27 +355,14 @@ export function ThreeHeroScene() {
       renderer.render(petalScene, petalCamera);
     };
 
-    let running = false;
-    function syncAnimation() {
-      const visible = !document.hidden && (content?.getBoundingClientRect().top ?? 1) > 0;
-      if (visible === running) return;
-      running = visible;
-      renderer.setAnimationLoop(running ? animate : null);
-    }
-
-    window.addEventListener("resize", onResize);
     if (reduceMotion) {
       animate();
     } else {
-      window.addEventListener("pointermove", onPointerMove, { passive: true });
-      window.addEventListener("scroll", onScroll, { passive: true });
-      document.addEventListener("visibilitychange", syncAnimation);
-      onScroll();
+      renderer.setAnimationLoop(animate);
     }
 
     return () => {
       renderer.setAnimationLoop(null);
-      document.removeEventListener("visibilitychange", syncAnimation);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
@@ -395,7 +382,7 @@ export function ThreeHeroScene() {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#E7DAC6]"
+      className="pointer-events-none fixed inset-0 z-0 bg-[#E7DAC6]"
     />
   );
 }

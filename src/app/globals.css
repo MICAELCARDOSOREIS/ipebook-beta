@@ -47,6 +47,56 @@ body {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
+.beta-hero {
+  padding-block: clamp(4.75rem, 13svh, 7rem) clamp(1rem, 3.5svh, 2.5rem);
+}
+
+.beta-hero-content {
+  gap: clamp(1rem, 4svh, 2rem);
+  padding-top: 0.5rem;
+}
+
+.beta-hero-title {
+  font-size: clamp(2rem, min(7.6vw, 9svh), 3.5rem);
+}
+
+.beta-hero-quick {
+  padding: clamp(0.875rem, 3.2svh, 1.5rem);
+}
+
+.beta-hero-wordmark-wrap {
+  padding-top: clamp(0.75rem, 3svh, 1.5rem);
+}
+
+.beta-hero-wordmark {
+  font-size: clamp(2.5rem, min(15vw, 14svh), 11.5rem);
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .beta-hero {
+    padding-inline: 1.5rem;
+  }
+
+  .beta-hero-content {
+    column-gap: 1.25rem;
+  }
+
+  .beta-hero-title {
+    font-size: clamp(2rem, 8svh, 2.5rem);
+  }
+}
+
+@media (min-width: 768px) and (min-height: 760px) {
+  .beta-hero {
+    position: sticky;
+    top: 0;
+  }
+
+  .beta-hero-wordmark {
+    font-size: clamp(2.5rem, min(15vw, 18svh), 11.5rem);
+  }
+}
+
 .hero-reading-wash {
   background: linear-gradient(
     180deg,
