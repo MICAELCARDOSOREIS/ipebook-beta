@@ -136,19 +136,21 @@ function createCurvedPetalGeometry(): THREE.BufferGeometry {
 type PetalInstance = {
   x: number;
   y: number;
-  z: number;
-  vx: number;
-  vy: number;
-  rx: number;
-  ry: number;
-  rz: number;
-  vrx: number;
-  vry: number;
-  vrz: number;
-  scale: number;
-  swayPhase: number;
+  depth: number;
+  drift: number;
+  fallSpeed: number;
+  phase: number;
   swaySpeed: number;
+  tilt: number;
+  roll: number;
+  spin: number;
+  scale: number;
 };
+
+const PETAL_BOUNDARY = 1.25;
+const CAMERA_DISTANCE = 6;
+const CAMERA_FOV = 45;
+const HALF_CAMERA_HEIGHT = Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2));
 
 /**
  * Cena Three.js unificada:
@@ -162,7 +164,8 @@ export function ThreeHeroScene() {
     const container = containerRef.current;
     if (!container) return;
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const content = container.parentElement?.querySelector("main");
     const isMobile = window.innerWidth < 768;
 
     let renderer: THREE.WebGLRenderer;
@@ -170,14 +173,14 @@ export function ThreeHeroScene() {
       renderer = new THREE.WebGLRenderer({
         alpha: false,
         antialias: true,
-        powerPreference: "high-performance",
+        powerPreference: "low-power",
       });
     } catch {
       // O fundo CSS permanece visível quando WebGL não está disponível.
       return;
     }
     renderer.autoClear = false;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.15 : 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
     container.appendChild(renderer.domElement);
 
@@ -203,12 +206,12 @@ export function ThreeHeroScene() {
     // Cena 2: Pétalas 3D reais via InstancedMesh
     const petalScene = new THREE.Scene();
     const petalCamera = new THREE.PerspectiveCamera(
-      45,
+      CAMERA_FOV,
       window.innerWidth / Math.max(1, window.innerHeight),
       0.1,
       40,
     );
-    petalCamera.position.set(0, 0, 6);
+    petalCamera.position.set(0, 0, CAMERA_DISTANCE);
 
     const hemiLight = new THREE.HemisphereLight("#FFFBEB", "#78350F", 1.25);
     petalScene.add(hemiLight);
@@ -233,6 +236,8 @@ export function ThreeHeroScene() {
     });
 
     const instancedPetals = new THREE.InstancedMesh(petalGeo, petalMat, petalCount);
+    instancedPetals.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    instancedPetals.frustumCulled = false;
     const palette = [
       new THREE.Color("#F5B718"),
       new THREE.Color("#F9C840"),
@@ -243,20 +248,17 @@ export function ThreeHeroScene() {
     const instances: PetalInstance[] = Array.from({ length: petalCount }, (_, i) => {
       instancedPetals.setColorAt(i, palette[i % palette.length]);
       return {
-        x: (Math.random() - 0.5) * 9.5,
-        y: (Math.random() - 0.5) * 6.5,
-        z: (Math.random() - 0.5) * 3.6 - 0.5,
-        vx: (Math.random() - 0.35) * 0.004,
-        vy: -(0.0045 + Math.random() * 0.0055),
-        rx: Math.random() * Math.PI * 2,
-        ry: Math.random() * Math.PI * 2,
-        rz: Math.random() * Math.PI * 2,
-        vrx: (Math.random() - 0.5) * 0.018,
-        vry: (Math.random() - 0.5) * 0.022,
-        vrz: (Math.random() - 0.5) * 0.014,
-        scale: 0.7 + Math.random() * 0.75,
-        swayPhase: Math.random() * Math.PI * 2,
-        swaySpeed: 0.015 + Math.random() * 0.015,
+        x: (Math.random() - 0.5) * 2.3,
+        y: (Math.random() - 0.5) * 2.4,
+        depth: Math.random() * 3.1 - 1.9,
+        drift: 0.025 + Math.random() * 0.07,
+        fallSpeed: 0.105 + Math.random() * 0.12,
+        phase: Math.random() * Math.PI * 2,
+        swaySpeed: 0.8 + Math.random() * 1.15,
+        tilt: (Math.random() - 0.5) * 0.7,
+        roll: Math.random() * Math.PI * 2,
+        spin: (Math.random() < 0.5 ? -1 : 1) * (0.22 + Math.random() * 0.6),
+        scale: 0.68 + Math.random() * 0.72,
       };
     });
     if (instancedPetals.instanceColor) {
@@ -265,107 +267,149 @@ export function ThreeHeroScene() {
     petalScene.add(instancedPetals);
 
     const dummy = new THREE.Object3D();
-    const pointer = { x: 0.65, y: 0.5, tx: 0.65, ty: 0.5 };
+    const restingPointer = { x: 0.65, y: 0.5 };
+    const pointer = { ...restingPointer, targetX: restingPointer.x, targetY: restingPointer.y, gust: 0 };
+    let scrollTarget = 0;
     let scrollRatio = 0;
+    let elapsed = 0;
+    let lastFrameTime: number | undefined;
+    let running = false;
+    let needsStaticFrame = true;
 
-    const onPointerMove = (e: PointerEvent) => {
-      pointer.tx = e.clientX / Math.max(1, window.innerWidth);
-      pointer.ty = 1.0 - e.clientY / Math.max(1, window.innerHeight);
-    };
+    function onPointerMove(event: PointerEvent) {
+      if (motionPreference.matches || event.pointerType === "touch") return;
 
-    const onScroll = () => {
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight,
-      );
-      scrollRatio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-    };
+      const x = event.clientX / Math.max(1, window.innerWidth);
+      const y = 1 - event.clientY / Math.max(1, window.innerHeight);
+      const distance = Math.hypot(x - pointer.targetX, y - pointer.targetY);
+      pointer.gust = Math.max(pointer.gust, Math.min(1, distance * 22));
+      pointer.targetX = x;
+      pointer.targetY = y;
+    }
 
-    const onResize = () => {
+    function onPointerLeave() {
+      pointer.targetX = restingPointer.x;
+      pointer.targetY = restingPointer.y;
+      pointer.gust = 0;
+    }
+
+    function onScroll() {
+      const scrollRange = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollTarget = THREE.MathUtils.clamp(window.scrollY / scrollRange, 0, 1);
+      syncRendering();
+    }
+
+    function onResize() {
       renderer.setSize(window.innerWidth, window.innerHeight);
       uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
       petalCamera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
       petalCamera.updateProjectionMatrix();
-    };
+      needsStaticFrame = true;
+      onScroll();
+    }
 
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize);
+    function renderScene(time: number) {
+      const still = motionPreference.matches;
+      const delta = still || lastFrameTime === undefined ? 0 : Math.min((time - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = time;
+      elapsed += delta;
 
-    const clock = new THREE.Clock();
+      pointer.x = THREE.MathUtils.damp(pointer.x, pointer.targetX, 7, delta);
+      pointer.y = THREE.MathUtils.damp(pointer.y, pointer.targetY, 7, delta);
+      pointer.gust = THREE.MathUtils.damp(pointer.gust, 0, 3, delta);
+      scrollRatio = THREE.MathUtils.damp(scrollRatio, scrollTarget, 6, delta);
 
-    const animate = () => {
-      const elapsed = reduceMotion ? 1.5 : clock.getElapsedTime();
-      pointer.x += (pointer.tx - pointer.x) * 0.05;
-      pointer.y += (pointer.ty - pointer.y) * 0.05;
+      const aspect = petalCamera.aspect;
+      const breeze = 0.018 + Math.sin(elapsed * 0.45) * 0.037;
+      const pointerX = pointer.x * 2 - 1;
+      const pointerY = pointer.y * 2 - 1;
 
-      uniforms.uTime.value = elapsed;
-      uniforms.uMouse.value.set(pointer.x, pointer.y);
-      uniforms.uScroll.value = scrollRatio;
-
-      const worldMouseX = (pointer.x - 0.5) * 8.0;
-      const worldMouseY = (pointer.y - 0.5) * 5.0;
+      uniforms.uTime.value = still ? 1.5 : elapsed;
+      uniforms.uMouse.value.set(still ? restingPointer.x : pointer.x, still ? restingPointer.y : pointer.y);
+      uniforms.uScroll.value = still ? 0 : scrollRatio;
 
       for (let i = 0; i < petalCount; i++) {
-        const p = instances[i];
-        if (!reduceMotion) {
-          p.swayPhase += p.swaySpeed;
-          p.x += p.vx + Math.sin(p.swayPhase) * 0.0045;
-          p.y += p.vy;
-          p.rx += p.vrx;
-          p.ry += p.vry;
-          p.rz += p.vrz;
+        const petal = instances[i];
+        const sway = Math.sin(petal.phase);
+        if (!still) {
+          const dx = petal.x - pointerX;
+          const dy = petal.y - pointerY;
+          const distance = Math.hypot(dx * aspect, dy);
+          const influence = Math.max(0, 1 - distance / 0.42);
+          const push = pointer.gust * influence * influence;
 
-          // Brisa suave do cursor nas pétalas 3D
-          const dx = p.x - worldMouseX;
-          const dy = p.y - worldMouseY;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 1.6 && dist > 0.05) {
-            const push = ((1.6 - dist) / 1.6) * 0.025;
-            p.x += (dx / dist) * push;
-            p.y += (dy / dist) * push * 0.5;
-            p.ry += push * 1.4;
-          }
+          petal.x += (breeze + petal.drift * sway + dx * push * 2.4) * delta;
+          petal.y += (-petal.fallSpeed * (1 + sway * 0.16) + dy * push * 1.5) * delta;
+          petal.phase += petal.swaySpeed * delta;
+          petal.roll += (petal.spin + sway * 0.35) * delta;
 
-          if (p.y < -3.6) {
-            p.y = 3.6;
-            p.x = (Math.random() - 0.5) * 9.5;
+          if (petal.y < -PETAL_BOUNDARY) {
+            petal.y += PETAL_BOUNDARY * 2;
+            petal.x = (Math.random() - 0.5) * 2.2;
           }
-          if (p.x > 5.0) p.x = -5.0;
-          if (p.x < -5.0) p.x = 5.0;
+          if (petal.x > PETAL_BOUNDARY) petal.x -= PETAL_BOUNDARY * 2;
+          if (petal.x < -PETAL_BOUNDARY) petal.x += PETAL_BOUNDARY * 2;
         }
 
-        dummy.position.set(p.x, p.y, p.z);
-        dummy.rotation.set(p.rx, p.ry, p.rz);
-        dummy.scale.setScalar(p.scale);
+        const halfHeight = (CAMERA_DISTANCE - petal.depth) * HALF_CAMERA_HEIGHT;
+        dummy.position.set(petal.x * halfHeight * aspect, petal.y * halfHeight, petal.depth);
+        dummy.rotation.set(petal.tilt + sway * 0.55, Math.cos(petal.phase * 0.85) * 0.85, petal.roll);
+        dummy.scale.setScalar(petal.scale);
         dummy.updateMatrix();
         instancedPetals.setMatrixAt(i, dummy.matrix);
       }
       instancedPetals.instanceMatrix.needsUpdate = true;
 
-      if (!reduceMotion) {
-        petalCamera.position.x = (pointer.x - 0.5) * 0.45;
-        petalCamera.position.y = (pointer.y - 0.5) * 0.3 - scrollRatio * 0.5;
-        petalCamera.lookAt(0, -scrollRatio * 0.3, 0);
-      }
+      petalCamera.position.x = still ? 0 : pointerX * 0.12;
+      petalCamera.position.y = still ? 0 : pointerY * 0.08 - scrollRatio * 0.18;
+      petalCamera.lookAt(0, still ? 0 : -scrollRatio * 0.12, 0);
 
       renderer.clear();
       renderer.render(bgScene, bgCamera);
       renderer.clearDepth();
       renderer.render(petalScene, petalCamera);
-    };
-
-    if (reduceMotion) {
-      animate();
-    } else {
-      renderer.setAnimationLoop(animate);
     }
+
+    function syncRendering() {
+      const bounds = content?.getBoundingClientRect();
+      // O fundo fixo só aparece na abertura e no rodapé. O miolo é opaco.
+      const visible = !document.hidden && (!bounds || bounds.top > 0 || bounds.bottom < window.innerHeight);
+      const still = motionPreference.matches;
+      const shouldRun = visible && !still;
+      if (shouldRun !== running) {
+        running = shouldRun;
+        lastFrameTime = undefined;
+        renderer.setAnimationLoop(running ? renderScene : null);
+      }
+      if (visible && still && needsStaticFrame) {
+        renderScene(performance.now());
+        needsStaticFrame = false;
+      }
+    }
+
+    function onMotionChange() {
+      needsStaticFrame = true;
+      syncRendering();
+    }
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("blur", onPointerLeave);
+    document.documentElement.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    document.addEventListener("visibilitychange", syncRendering);
+    motionPreference.addEventListener("change", onMotionChange);
+    onScroll();
 
     return () => {
       renderer.setAnimationLoop(null);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("blur", onPointerLeave);
+      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", syncRendering);
+      motionPreference.removeEventListener("change", onMotionChange);
       bgGeo.dispose();
       bgMat.dispose();
       petalGeo.dispose();
