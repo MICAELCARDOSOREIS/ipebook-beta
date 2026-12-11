@@ -16,3 +16,9 @@
 npm-debug.log*
 .env*.local
 next-env.d.ts
+.dev.vars
+/.open-next/
+/.wrangler/
+
+# TypeScript incremental
+*.tsbuildinfo
